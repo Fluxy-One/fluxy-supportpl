@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Copyright (C) 2026 SIA Fluxy One
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Rejects a commit message that carries an AI attribution line or an internal identifier.
+# Install: see fluxy/ci/hooks/README.md
+
+set -euo pipefail
+
+message_file="$1"
+message="$(grep -v '^#' "$message_file" || true)"
+
+fail() {
+  echo "commit-msg: $1" >&2
+  echo "commit-msg: the commit was not created. Edit the message and commit again." >&2
+  exit 1
+}
+
+if echo "$message" | grep -qiE 'co-authored-by:.*(claude|gemini|copilot|chatgpt|openai|anthropic)|generated with|🤖'; then
+  fail "AI attribution lines are not allowed in this repository."
+fi
+
+if echo "$message" | grep -qE '\b[A-Z]{2,6}-[0-9]{1,5}\b' && ! echo "$message" | grep -qE '\b(AGPL|GPL|UTF|ISO|RFC|SHA|TLS|HTTP|CVE)-[0-9]'; then
+  fail "the message looks like it names an internal tracker item. Describe the change in words."
+fi
+
+if echo "$message" | grep -qE '\b[a-z][a-z0-9-]+-[0-9]{6}\b'; then
+  fail "the message contains a cloud project identifier."
+fi
+
+# Extra patterns that are themselves internal live outside the repository, one regular expression per line.
+private_patterns="$(git rev-parse --git-common-dir)/fluxy-private-patterns"
+if [ -s "$private_patterns" ] && echo "$message" | grep -qiE -f "$private_patterns"; then
+  fail "the message matches a private pattern (see .git/fluxy-private-patterns)."
+fi
+
+exit 0

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Copyright (C) 2026 SIA Fluxy One
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Checks lines added by this commit to Fluxy files for things that must not reach a public repository.
+# Zammad files are not checked here: they are public already.
+# Install: see fluxy/ci/hooks/README.md
+
+set -euo pipefail
+
+paths=(fluxy README.md MODIFICATIONS.md CLAUDE.md GEMINI.md)
+added="$(git diff --cached --unified=0 --no-color -- "${paths[@]}" ':!fluxy/ci/hooks' | grep -E '^\+[^+]' || true)"
+
+[ -z "$added" ] && exit 0
+
+found=0
+check() {
+  local label="$1" pattern="$2" allow="${3:-}"
+  local hits
+  hits="$(echo "$added" | grep -nE -- "$pattern" || true)"
+  if [ -n "$allow" ] && [ -n "$hits" ]; then
+    hits="$(echo "$hits" | grep -vE -- "$allow" || true)"
+  fi
+  if [ -n "$hits" ]; then
+    echo "pre-commit: $label" >&2
+    echo "$hits" | head -5 >&2
+    found=1
+  fi
+}
+
+check "cloud project identifier"        '\b[a-z][a-z0-9-]+-[0-9]{6}\b'
+check "service account address"         '[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com'
+check "direct service address"          '[a-z0-9-]+\.run\.app'
+check "email address"                   '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' 'info@fluxy\.one|noreply@fluxy\.one|@example\.(com|org)|security@zammad\.com'
+check "private key or token"            'BEGIN [A-Z ]*PRIVATE KEY|AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[0-9A-Za-z]{20,}|xox[baprs]-[0-9A-Za-z-]{10,}'
+check "Terraform state or variables"    'terraform\.tfstate|"serial":'
+
+# Extra patterns that are themselves internal live outside the repository, one regular expression per line.
+private_patterns="$(git rev-parse --git-common-dir)/fluxy-private-patterns"
+if [ -s "$private_patterns" ]; then
+  hits="$(echo "$added" | grep -niE -f "$private_patterns" || true)"
+  if [ -n "$hits" ]; then
+    echo "pre-commit: private pattern (see .git/fluxy-private-patterns)" >&2
+    echo "$hits" | head -5 >&2
+    found=1
+  fi
+fi
+
+if [ "$found" -ne 0 ]; then
+  echo "pre-commit: the commit was not created. See fluxy/docs/public-repository.md" >&2
+  exit 1
+fi
+exit 0

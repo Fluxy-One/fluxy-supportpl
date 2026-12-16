@@ -1,0 +1,14 @@
+# Terraform: real values, state and plans never enter the repository
+*.tfvars
+!*.tfvars.example
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+tfplan.json
+.terraform/
+
+# Local environment files
+.env
+.env.*
+!.env.example
