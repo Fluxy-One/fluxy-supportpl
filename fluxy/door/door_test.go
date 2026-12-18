@@ -208,3 +208,84 @@ func TestVerifyIDToken(t *testing.T) {
 		t.Error("tampered signature accepted")
 	}
 }
+
+func TestWaysBackToSignIn(t *testing.T) {
+	status := http.StatusOK
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(status)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+
+	do := func(method, path string, c *http.Cookie) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, path, nil)
+		r.Header.Set("Accept", "text/html")
+		if c != nil {
+			r.AddCookie(c)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	expectLogin := func(t *testing.T, w *httptest.ResponseRecorder, want string, cleared bool) {
+		t.Helper()
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != want {
+			t.Fatalf("got %d %q, want %q", w.Code, w.Header().Get("Location"), want)
+		}
+		if got := strings.Contains(w.Header().Get("Set-Cookie"), cookieName+"=;"); got != cleared {
+			t.Errorf("session cleared = %v, want %v", got, cleared)
+		}
+	}
+
+	t.Run("no application account", func(t *testing.T) {
+		status = http.StatusUnauthorized
+		expectLogin(t, do("GET", "/auth/sso", good), "/__door/login?e=no-account", true)
+	})
+	t.Run("application error", func(t *testing.T) {
+		status = http.StatusInternalServerError
+		expectLogin(t, do("GET", "/auth/sso", good), "/__door/login?e=app-unavailable", false)
+	})
+	t.Run("ended session", func(t *testing.T) {
+		old := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(-time.Minute))}
+		expectLogin(t, do("GET", "/", old), "/__door/login?e=session-ended", true)
+	})
+	t.Run("sign-in page while signed in", func(t *testing.T) {
+		w := do("GET", "/__door/login", good)
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/auth/sso" {
+			t.Fatalf("got %d %q", w.Code, w.Header().Get("Location"))
+		}
+	})
+	t.Run("sign out", func(t *testing.T) {
+		expectLogin(t, do("GET", "/__door/logout", good), "/__door/login?e=signed-out", true)
+	})
+	t.Run("signing out of the application ends the door session", func(t *testing.T) {
+		status = http.StatusOK
+		w := do("DELETE", "/api/v1/signout", good)
+		if !strings.Contains(w.Header().Get("Set-Cookie"), cookieName+"=;") {
+			t.Errorf("Set-Cookie = %q", w.Header().Get("Set-Cookie"))
+		}
+	})
+}
+
+func TestApplicationUnreachable(t *testing.T) {
+	d := testDoor(t, "http://127.0.0.1:1")
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	r := httptest.NewRequest("GET", "/", nil)
+	r.Header.Set("Accept", "text/html")
+	r.AddCookie(good)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/__door/login?e=app-unavailable" {
+		t.Fatalf("page: got %d %q", w.Code, w.Header().Get("Location"))
+	}
+	r = httptest.NewRequest("GET", "/api/v1/users/me", nil)
+	r.AddCookie(good)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusBadGateway {
+		t.Fatalf("api: got %d", w.Code)
+	}
+}

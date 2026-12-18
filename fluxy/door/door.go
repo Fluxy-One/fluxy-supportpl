@@ -89,6 +89,10 @@ func securityHeaders(next http.Handler) http.Handler {
 }
 
 func (d *door) serveLogin(w http.ResponseWriter, r *http.Request) {
+	if _, ok := d.session(r); ok && r.URL.Query().Get("e") == "" {
+		http.Redirect(w, r, "/auth/sso", http.StatusSeeOther)
+		return
+	}
 	h := w.Header()
 	h.Set("Content-Security-Policy", strings.Join([]string{
 		"default-src 'self'",
@@ -149,8 +153,21 @@ func (d *door) createSession(w http.ResponseWriter, r *http.Request) {
 }
 
 func (d *door) logout(w http.ResponseWriter, r *http.Request) {
+	clearSession(w)
+	http.Redirect(w, r, "/__door/login?e=signed-out", http.StatusSeeOther)
+}
+
+func clearSession(w http.ResponseWriter) {
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
-	http.Redirect(w, r, "/__door/login", http.StatusSeeOther)
+}
+
+// loginWith sends a page request back to the sign-in page with a reason it explains.
+func loginWith(w http.ResponseWriter, r *http.Request, reason string) {
+	http.Redirect(w, r, "/__door/login?e="+reason, http.StatusSeeOther)
+}
+
+func isPage(r *http.Request) bool {
+	return r.Method == http.MethodGet && !strings.HasPrefix(r.URL.Path, "/api/") && strings.Contains(r.Header.Get("Accept"), "text/html")
 }
 
 func (d *door) allowed(email string) bool {
@@ -177,7 +194,13 @@ func (d *door) guard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		email, ok := d.session(r)
 		if !ok {
-			if r.Method == http.MethodGet && !strings.HasPrefix(r.URL.Path, "/api/") && strings.Contains(r.Header.Get("Accept"), "text/html") {
+			if isPage(r) {
+				_, err := r.Cookie(cookieName)
+				if err == nil {
+					clearSession(w)
+					loginWith(w, r, "session-ended")
+					return
+				}
 				http.Redirect(w, r, "/__door/login", http.StatusSeeOther)
 				return
 			}
@@ -258,9 +281,44 @@ func (d *door) proxy() http.Handler {
 			}
 			h.Set("Authorization", "Bearer "+tok)
 		},
+		ModifyResponse: func(resp *http.Response) error {
+			req := resp.Request
+			switch {
+			case req.URL.Path == "/auth/sso" && (resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden):
+				// Allowed by the door, but the application has no user for this account.
+				log.Printf("no application account: %s", emailFrom(req.Context()))
+				redirectResponse(resp, "/__door/login?e=no-account", true)
+			case req.URL.Path == "/auth/sso" && resp.StatusCode >= 500:
+				redirectResponse(resp, "/__door/login?e=app-unavailable", false)
+			case req.URL.Path == "/api/v1/signout" && req.Method == http.MethodDelete:
+				// Signing out of the application signs out of the door too.
+				resp.Header.Add("Set-Cookie", (&http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}).String())
+			}
+			return nil
+		},
+		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+			log.Printf("application unreachable: %s %s: %v", r.Method, r.URL.Path, err)
+			if isPage(r) || r.URL.Path == "/auth/sso" {
+				loginWith(w, r, "app-unavailable")
+				return
+			}
+			http.Error(w, "the application is not reachable; try again in a minute", http.StatusBadGateway)
+		},
 		FlushInterval: -1,
 		ErrorLog:      log.Default(),
 	}
+}
+
+func redirectResponse(resp *http.Response, location string, endSession bool) {
+	resp.Body.Close()
+	resp.StatusCode = http.StatusSeeOther
+	resp.Status = "303 See Other"
+	resp.Header = http.Header{"Location": {location}, "Cache-Control": {"no-store"}}
+	if endSession {
+		resp.Header.Add("Set-Cookie", (&http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}).String())
+	}
+	resp.Body = http.NoBody
+	resp.ContentLength = 0
 }
 
 func stripCookie(r *http.Request, name string) {
