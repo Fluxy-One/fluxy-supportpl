@@ -57,5 +57,6 @@ resource "google_artifact_registry_repository" "dockerhub" {
 
 locals {
   registry        = "${var.region}-docker.pkg.dev/${var.project_id}"
-  zammad_image    = "${local.registry}/${google_artifact_registry_repository.ghcr.repository_id}/zammad/zammad:${var.zammad_image_tag}"
+  upstream_image  = "${local.registry}/${google_artifact_registry_repository.ghcr.repository_id}/zammad/zammad:${var.zammad_image_tag}"
+  zammad_image    = var.zammad_own_image_tag != "" ? "${local.registry}/images/zammad:${var.zammad_own_image_tag}" : local.upstream_image
 }

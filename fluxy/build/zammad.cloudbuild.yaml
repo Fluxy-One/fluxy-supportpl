@@ -1,0 +1,11 @@
+# Builds the application image from this repository (upstream Dockerfile plus the Fluxy skin).
+# Run: gcloud builds submit <repository URL> --git-source-revision=<commit>
+#        --config=fluxy/build/zammad.cloudbuild.yaml --substitutions=_IMAGE=<registry path>:<tag>,_SHA=<commit>
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '--build-arg', 'COMMIT_SHA=${_SHA}', '--build-arg', 'BUILD_LABEL=fluxy', '-t', '${_IMAGE}', '.']
+images: ['${_IMAGE}']
+options:
+  machineType: E2_HIGHCPU_8
+  diskSizeGb: 100
+timeout: 3600s
