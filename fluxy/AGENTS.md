@@ -48,7 +48,8 @@ Documentation, configuration and generated files carry no header.
 - Commit messages and pull requests carry no AI attribution lines. The hook in `ci/hooks/` rejects them.
 - A security fix is never labelled as one in a commit, a comment or a pull request title.
 - A pull request describes: was → now, how it was verified, what was not verified.
-- The author of a pull request does not merge it. The owner merges.
+- The lead merges a pull request once every check named in its description is done. A merge does not wait for the owner.
+- A check that fails for a reason outside the change is named in the pull request before the merge.
 - Never push to the Zammad repository and never open a pull request against it from this work.
 
 ## 6. "Done"

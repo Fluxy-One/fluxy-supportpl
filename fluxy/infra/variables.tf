@@ -1,0 +1,81 @@
+# Copyright (C) 2026 SIA Fluxy One
+# SPDX-License-Identifier: AGPL-3.0-only
+
+variable "project_id" {
+  description = "Google Cloud project that hosts Fluxy Support."
+  type        = string
+}
+
+variable "region" {
+  description = "Region of every resource."
+  type        = string
+  default     = "europe-west1"
+}
+
+variable "env" {
+  description = "Value of the env label."
+  type        = string
+  default     = "prod"
+}
+
+variable "zammad_image_tag" {
+  description = "Tag of the application image. Until the image is built from this repository, the upstream Zammad image is used."
+  type        = string
+  default     = "7.3.1-0044"
+}
+
+variable "fqdn" {
+  description = "Host name users open. Zammad compares the browser origin with it."
+  type        = string
+}
+
+variable "admin_email" {
+  description = "Email of the first administrator. Used once, at first install."
+  type        = string
+}
+
+variable "admin_firstname" {
+  type    = string
+  default = "Support"
+}
+
+variable "admin_lastname" {
+  type    = string
+  default = "Admin"
+}
+
+variable "public" {
+  description = "false: only callers with the Cloud Run invoker role reach the service. true: anyone reaches it; set it only once the sign-in door is the ingress container."
+  type        = bool
+  default     = false
+}
+
+variable "database_tier" {
+  description = "Cloud SQL machine tier."
+  type        = string
+  default     = "db-f1-micro"
+}
+
+variable "database_max_connections" {
+  description = "PostgreSQL max_connections. The smallest tier allows 25 by default, which Zammad can exceed."
+  type        = number
+  default     = 100
+}
+
+variable "database_pool" {
+  description = "Connection pool size of each Zammad process."
+  type        = number
+  default     = 15
+}
+
+variable "web_max_threads" {
+  description = "Upper limit of web server threads."
+  type        = number
+  default     = 8
+}
+
+variable "service_memory" {
+  description = "Memory of the service container. Web server and background worker together used about 0.6-0.7 GiB right after start in a local trial."
+  type        = string
+  default     = "2Gi"
+}

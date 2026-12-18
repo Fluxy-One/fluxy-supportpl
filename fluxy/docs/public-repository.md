@@ -29,3 +29,6 @@ Name and email of a commit author are public. Use the identity agreed for this r
 ## Issues and pull requests from outside
 
 A defect in Zammad itself belongs in the Zammad project. This repository accepts reports about what Fluxy added or changed.
+
+Issues, Wiki and Projects are switched off here. Tasks live in the team's own tracker and nowhere else.
+Documentation lives in this repository. Reports reach the team through the contact in the README.
