@@ -77,10 +77,11 @@ Set-ImageTag $tag
 $env:GOOGLE_OAUTH_ACCESS_TOKEN = (gcloud auth print-access-token)
 Push-Location $infra
 try {
-  terraform plan -no-color -out=release.tfplan | Out-Host
-  if ($LASTEXITCODE -ne 0) { throw 'terraform plan failed.' }
+  # Quoted: Windows PowerShell splits an unquoted -out=name.ext at the dot.
+  terraform plan -no-color '-out=release.tfplan' | Out-Host
+  if ($LASTEXITCODE -ne 0) { Set-ImageTag $previous; throw 'terraform plan failed; terraform.tfvars restored, nothing applied.' }
 
-  $changes = (terraform show -json release.tfplan | ConvertFrom-Json).resource_changes |
+  $changes = (terraform show -json 'release.tfplan' | ConvertFrom-Json).resource_changes |
     Where-Object { -not ($_.change.actions.Count -eq 1 -and $_.change.actions[0] -eq 'no-op') }
   $unexpected = $changes | Where-Object {
     ($allowed -notcontains $_.address) -or ($_.change.actions -join ',') -ne 'update'
@@ -91,7 +92,7 @@ try {
   }
   if (-not $changes) { Write-Host 'Already live; nothing to apply.'; return }
 
-  terraform apply -no-color release.tfplan | Out-Host
+  terraform apply -no-color 'release.tfplan' | Out-Host
   if ($LASTEXITCODE -ne 0) { throw 'terraform apply failed; check the service revision.' }
 
   terraform plan -no-color -detailed-exitcode | Out-Null
