@@ -25,6 +25,10 @@ bundle exec rails r '
   Setting.set(%q(auth_sso), true)
   Setting.set(%q(user_show_password_login), false)
 
+  # No websocket server runs. Without this the browser first tries the websocket path, then port 6042,
+  # which over HTTPS hangs, and only then falls back to polling.
+  Setting.set(%q(websocket_backend), %q(ajax))
+
   if Setting.get(%q(system_init_done))
     puts %q(first install: nothing to do)
   else
