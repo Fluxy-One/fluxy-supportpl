@@ -75,7 +75,9 @@
   --color-contrast: #fbfaf6;
 }
 
-body {
+/* The page layout sets the font on body and html in an inline style; :root raises specificity above it. */
+:root,
+:root body {
   font-family: var(--font-sans);
 }
 
