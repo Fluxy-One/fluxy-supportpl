@@ -17,6 +17,14 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-16 | `README.md` | Replaced by the Fluxy Support README. |
 | 2026-12-16 | `README.zammad.md` | The original Zammad `README.md`, renamed, content unchanged. |
 
+## Changed behaviour without a changed file
+
+| Date | Behaviour | Where it is set |
+| --- | --- | --- |
+| 2026-12-18 | Zammad runs in its safe mode, without Redis. Live updates over GraphQL subscriptions are off. | `fluxy/infra/run.tf`, `fluxy/docs/decisions/0003-hosting.md` |
+| 2026-12-18 | The setting `auto_shutdown` is off. | `fluxy/infra/scripts/init.sh` |
+| 2026-12-18 | Lookups at third-party services are off: `geo_ip_backend`, `geo_location_backend`, `geo_calendar_backend`, `image_backend`. | `fluxy/infra/scripts/init.sh` |
+
 ## Files added by Fluxy
 
 Added files do not need a row each. They live in these places:
@@ -25,6 +33,7 @@ Added files do not need a row each. They live in these places:
 | --- | --- | --- |
 | 2026-12-16 | `fluxy/` | Documentation, decisions and hooks of the Fluxy layer. |
 | 2026-12-16 | `MODIFICATIONS.md`, `CLAUDE.md`, `GEMINI.md` | This notice and pointers for coding agents. |
+| 2026-12-18 | `fluxy/infra/` | Terraform for the hosting and the install and start scripts. |
 
 ## Base updates
 

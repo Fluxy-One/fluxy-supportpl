@@ -1,46 +1,67 @@
-# 0003. Hosting: one sleeping Cloud Run service
+# 0003. Hosting: one sleeping Cloud Run service, one container
 
-- Status: constraints accepted; design proposed, waiting for the owner and for a trial run
-- Date: 2026-12-16
+- Status: accepted by the owner on 2026-12-18 for the first version; revisited at the first review
+- Date: 2026-12-16, rewritten 2026-12-18
 
 ## Constraints set by the owner
 
-- Google Cloud, region `europe-west1`.
+- Google Cloud, region `europe-west1`. A Google Cloud service is used wherever one fits; nothing is hand-built in its place.
 - The database is Cloud SQL for PostgreSQL.
 - Instances sleep to zero. With almost no traffic, nothing is paid for idling.
+- The first version carries only what it needs. No Redis, no Elasticsearch.
 - Sign-in goes through a Google sign-in door, built the same way as the one in front of the Fluxy documentation portal.
 
-## Facts about Zammad that shape the design
+## What the first version runs
 
-- Four processes from one image: web server, websocket server, background worker, reverse proxy. An init step runs migrations.
-- The websocket server and the background worker may run only once per installation.
-- Redis and Memcached are required in container installs. Both hold temporary state only.
-- The background worker fetches mail, sends delayed mail and runs escalations. It needs CPU to do so.
-- Zammad documents package, Docker Compose, Kubernetes and source installs. Cloud Run is not among them.
+One Cloud Run service, at most one instance, minimum zero, request-based billing.
+One container from the stock Zammad image runs the web server and the background worker together.
 
-## Proposed design
+| Part of a stock Zammad install | First version | Why |
+| --- | --- | --- |
+| Reverse proxy | not run | the web server serves its own static files (`RAILS_SERVE_STATIC_FILES`) |
+| Websocket server | not run | the interface falls back to polling over HTTP |
+| Memcached | not run | the cache lives in the container's files, shared by both processes |
+| Elasticsearch | off | search is limited without it |
+| Redis | not run | Zammad runs in its safe mode (`ZAMMAD_SAFE_MODE=1`), which ignores Redis |
+| Scheduled pings | none | nothing waits in the background until mail is connected |
 
-- One Cloud Run service, at most one instance, minimum zero.
-  Containers: sign-in door (ingress), reverse proxy, web server, websocket server, background worker, Redis, Memcached.
-- Request-based billing. An idle instance stays warm at no charge; CPU exists only while a request is in flight.
-- A scheduled "long ping": a request held open for a set number of seconds, during which the background worker gets CPU.
-- An open browser tab holds a websocket, so the instance stays awake while somebody works in the interface.
-- Migrations run as a separate job at each rollout. A new revision is checked on a candidate address before it gets traffic.
-- Attachments stay in the database at first. Elasticsearch is off at first; search and reports are limited without it.
-- Infrastructure is Terraform in `fluxy/infra/`. Every resource carries `app` and `env` labels.
+No Zammad file is changed for this.
 
-## Open, to be settled by a trial run
+## What running without Redis costs
+
+- Live updates of the new interface (GraphQL subscriptions) are off. The current interface polls instead.
+- The setting `auto_shutdown` is off: its watcher needs Redis. After a change of object attributes the service is
+  restarted by rolling out a new revision.
+- The setup wizard and its lock need Redis and are not used. The install script creates the first administrator itself.
+- Zammad does not intend the web server to run in safe mode and blocks it for `rails server`.
+  The web server is started with `puma` directly. A later Zammad version may close this path;
+  every base update re-runs the trial below before it is rolled out.
+
+## Measured
+
+Trial in containers on an empty database, 2026-12-18, with the scripts in `fluxy/infra/scripts/`:
+
+| What | Result |
+| --- | --- |
+| Install on an empty database | 93 s; a repeated run 26 s and changes nothing |
+| Web server, first answer | 5 s |
+| Ticket created through the API, queue of background jobs | created; 18 jobs processed, 0 failed |
+| Memory of web server and worker together, right after start | 0.6 to 0.7 GiB |
+
+First rollout, 2026-12-18:
+
+| What | Result |
+| --- | --- |
+| Install job against Cloud SQL (smallest tier) | 3 min 35 s |
+| New instance, start to listening | 41 s |
+| Request to a warm instance | 0.3 to 0.5 s |
+
+## Open, to be settled at the first review
 
 | Question | Why it matters |
 | --- | --- |
-| Cold start time and real memory of all containers | sizing and the first-request delay |
-| Does the background worker survive CPU freezes between requests, and pick up mail right after waking | the whole billing idea rests on it |
-| Length and interval of the long ping | cost against mail delay and escalation delay |
-| Number of database connections | the smallest database tier has a low limit |
-| Websocket through the door and the CDN | live interface |
+| Start time after a real sleep, memory under use | sizing and the first-request delay |
+| Ping interval once mail is connected | it equals the longest mail delay; it is a setting, not a constant |
+| Whether the background worker stays in the container or becomes a scheduled job | work outside a request gets no CPU |
+| Attachments in Cloud Storage instead of the database | Zammad has an S3 storage provider |
 | How the door tells Zammad who the user is | header-based single sign-on, or Zammad's own Google sign-in behind the door |
-
-## Risk stated once
-
-While the instance sleeps, mail is not fetched and escalations do not fire.
-The delay equals the ping interval unless an incoming mail wakes the service by itself.

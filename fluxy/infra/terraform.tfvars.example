@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is ignored by git.
+
+project_id  = "your-project-id"
+fqdn        = "support.example.com"
+admin_email = "admin@example.com"
+
+# public = false keeps the service reachable only for callers with the Cloud Run invoker role.
+public = false

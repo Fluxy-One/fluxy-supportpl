@@ -12,3 +12,6 @@ tfplan.json
 .env
 .env.*
 !.env.example
+
+# Terraform backend settings with real bucket names
+backend.hcl
