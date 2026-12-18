@@ -65,9 +65,9 @@
 }
 
 [data-theme='dark'] {
-  /* On teal the ink accent disappears: buttons and links take the light teal. */
-  --color-blue-800: #2f7f8c;
-  --color-blue-850: #3a8f9c;
+  /* On teal the ink accent disappears: buttons and links take a light teal as bright as upstream's blue. */
+  --color-blue-800: #3fa3b3;
+  --color-blue-850: #4bb3c3;
   --color-blue-700: #7fc0cb;
   --color-blue-600: #9fd1d9;
   --color-normal: #d9e4e3;
