@@ -19,3 +19,8 @@ output "admin_password_secret" {
   description = "Secret Manager secret that holds the password of the first administrator."
   value       = google_secret_manager_secret.admin_password.secret_id
 }
+
+output "door_url" {
+  description = "Public address of the door."
+  value       = var.door_image == "" ? null : google_cloud_run_v2_service.door[0].uri
+}

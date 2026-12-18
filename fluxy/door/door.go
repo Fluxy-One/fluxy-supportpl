@@ -1,0 +1,277 @@
+// Copyright (C) 2026 SIA Fluxy One
+// SPDX-License-Identifier: AGPL-3.0-only
+
+package main
+
+import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"embed"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"log"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const cookieName = "__session"
+
+//go:embed web
+var web embed.FS
+
+// Paths of the application that take a password. The door is the only way in, so these stay closed:
+// people sign in with Google and the application trusts the door for who they are.
+var closedPaths = map[string]bool{
+	"/api/v1/signin":                           true,
+	"/api/v1/users/password_reset":             true,
+	"/api/v1/users/password_reset_verify":      true,
+	"/api/v1/users/password_change":            true,
+	"/api/v1/users/admin_password_auth":        true,
+	"/api/v1/users/admin_password_auth_verify": true,
+}
+
+type door struct {
+	cfg      config
+	upstream *url.URL
+	verifier *tokenVerifier
+	tokens   tokenSource
+	login    *template.Template
+	now      func() time.Time
+}
+
+func newDoor(cfg config) (*door, error) {
+	u, err := url.Parse(cfg.upstream)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return nil, fmt.Errorf("DOOR_UPSTREAM is not a URL: %q", cfg.upstream)
+	}
+	tpl, err := template.ParseFS(web, "web/login.html")
+	if err != nil {
+		return nil, err
+	}
+	return &door{
+		cfg:      cfg,
+		upstream: u,
+		verifier: newTokenVerifier(cfg.firebaseProj),
+		tokens:   newMetadataTokens(cfg.upstream),
+		login:    tpl,
+		now:      time.Now,
+	}, nil
+}
+
+func (d *door) routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /__door/healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /__door/login", d.serveLogin)
+	static, _ := fs.Sub(web, "web")
+	mux.Handle("GET /__door/static/", http.StripPrefix("/__door/", http.FileServerFS(static)))
+	mux.HandleFunc("POST /__door/session", d.createSession)
+	mux.HandleFunc("GET /__door/logout", d.logout)
+	mux.Handle("/", d.guard(d.proxy()))
+	return securityHeaders(mux)
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Strict-Transport-Security", "max-age=31536000")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "same-origin")
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (d *door) serveLogin(w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Set("Content-Security-Policy", strings.Join([]string{
+		"default-src 'self'",
+		"script-src 'self' https://www.gstatic.com https://apis.google.com",
+		"connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
+		"frame-src https://" + d.cfg.firebaseDomain + " https://accounts.google.com",
+		"img-src 'self' data:",
+		"style-src 'self'",
+		"frame-ancestors 'none'",
+	}, "; "))
+	h.Set("Cache-Control", "no-store")
+	err := d.login.Execute(w, map[string]string{
+		"APIKey":     d.cfg.firebaseAPIKey,
+		"AuthDomain": d.cfg.firebaseDomain,
+		"ProjectID":  d.cfg.firebaseProj,
+	})
+	if err != nil {
+		log.Printf("login page: %v", err)
+	}
+}
+
+// createSession takes a fresh Firebase ID token from the sign-in page and, for an allowed person,
+// sets the door's own session cookie. The ID token itself is not kept.
+func (d *door) createSession(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("X-Door") != "1" {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	var body struct {
+		IDToken string `json:"idToken"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&body); err != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	claims, err := d.verifier.verify(r.Context(), body.IDToken, d.now())
+	if err != nil {
+		log.Printf("sign-in refused: %v", err)
+		http.Error(w, "sign-in failed", http.StatusUnauthorized)
+		return
+	}
+	if !d.allowed(claims.Email) {
+		log.Printf("sign-in refused: %s is not allowed", claims.Email)
+		http.Error(w, "this account has no access", http.StatusForbidden)
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     cookieName,
+		Value:    d.sign(claims.Email, d.now().Add(d.cfg.sessionTTL)),
+		Path:     "/",
+		MaxAge:   int(d.cfg.sessionTTL.Seconds()),
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
+	log.Printf("signed in: %s", claims.Email)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (d *door) logout(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+	http.Redirect(w, r, "/__door/login", http.StatusSeeOther)
+}
+
+func (d *door) allowed(email string) bool {
+	email = strings.ToLower(email)
+	for _, e := range d.cfg.allowedEmails {
+		if email == e {
+			return true
+		}
+	}
+	at := strings.LastIndexByte(email, '@')
+	if at < 0 {
+		return false
+	}
+	for _, dom := range d.cfg.allowedDomains {
+		if email[at+1:] == dom {
+			return true
+		}
+	}
+	return false
+}
+
+// guard lets a request through only with a valid door session of an allowed person.
+func (d *door) guard(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		email, ok := d.session(r)
+		if !ok {
+			if r.Method == http.MethodGet && !strings.HasPrefix(r.URL.Path, "/api/") && strings.Contains(r.Header.Get("Accept"), "text/html") {
+				http.Redirect(w, r, "/__door/login", http.StatusSeeOther)
+				return
+			}
+			http.Error(w, "sign in first", http.StatusUnauthorized)
+			return
+		}
+		if closedPaths[strings.TrimSuffix(r.URL.Path, "/")] {
+			http.Error(w, "password sign-in is closed; sign in with Google", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(withEmail(r.Context(), email)))
+	})
+}
+
+func (d *door) session(r *http.Request) (string, bool) {
+	c, err := r.Cookie(cookieName)
+	if err != nil {
+		return "", false
+	}
+	email, err := d.verifySigned(c.Value, d.now())
+	if err != nil || !d.allowed(email) {
+		return "", false
+	}
+	return email, true
+}
+
+// The cookie is "base64(email|unix-expiry).base64(hmac)". The door alone issues and reads it.
+func (d *door) sign(email string, exp time.Time) string {
+	payload := base64.RawURLEncoding.EncodeToString([]byte(strings.ToLower(email) + "|" + strconv.FormatInt(exp.Unix(), 10)))
+	return payload + "." + base64.RawURLEncoding.EncodeToString(d.mac(payload))
+}
+
+func (d *door) verifySigned(v string, now time.Time) (string, error) {
+	payload, sig, ok := strings.Cut(v, ".")
+	if !ok {
+		return "", errors.New("malformed")
+	}
+	got, err := base64.RawURLEncoding.DecodeString(sig)
+	if err != nil || !hmac.Equal(got, d.mac(payload)) {
+		return "", errors.New("bad signature")
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(payload)
+	if err != nil {
+		return "", errors.New("malformed")
+	}
+	email, expS, ok := strings.Cut(string(raw), "|")
+	exp, err := strconv.ParseInt(expS, 10, 64)
+	if !ok || err != nil || now.Unix() >= exp {
+		return "", errors.New("expired")
+	}
+	return email, nil
+}
+
+func (d *door) mac(payload string) []byte {
+	m := hmac.New(sha256.New, d.cfg.cookieKey)
+	m.Write([]byte(payload))
+	return m.Sum(nil)
+}
+
+// proxy forwards to the private application. Headers a visitor could use to claim an identity are
+// dropped; the door sets the person it verified and its own token for the application's IAM check.
+func (d *door) proxy() http.Handler {
+	return &httputil.ReverseProxy{
+		Rewrite: func(pr *httputil.ProxyRequest) {
+			pr.SetURL(d.upstream)
+			pr.Out.Host = d.upstream.Host
+			h := pr.Out.Header
+			for _, k := range []string{"X-Forwarded-User", "Remote-User", "Authorization", "X-Serverless-Authorization"} {
+				h.Del(k)
+			}
+			h.Set("X-Forwarded-User", emailFrom(pr.In.Context()))
+			h.Set("X-Forwarded-Proto", "https")
+			h.Set("X-Forwarded-Host", pr.In.Host)
+			stripCookie(pr.Out, cookieName)
+			tok, err := d.tokens.token(pr.In.Context())
+			if err != nil {
+				log.Printf("upstream token: %v", err)
+			}
+			h.Set("Authorization", "Bearer "+tok)
+		},
+		FlushInterval: -1,
+		ErrorLog:      log.Default(),
+	}
+}
+
+func stripCookie(r *http.Request, name string) {
+	var kept []string
+	for _, c := range r.Cookies() {
+		if c.Name != name {
+			kept = append(kept, c.Name+"="+c.Value)
+		}
+	}
+	r.Header.Del("Cookie")
+	if len(kept) > 0 {
+		r.Header.Set("Cookie", strings.Join(kept, "; "))
+	}
+}

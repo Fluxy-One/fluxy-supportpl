@@ -91,3 +91,39 @@ variable "warm_time_zone" {
   type        = string
   default     = "Europe/Riga"
 }
+
+variable "door_image" {
+  description = "Image of the door, built from fluxy/door. Empty: the door is not deployed."
+  type        = string
+  default     = ""
+}
+
+variable "firebase_project_id" {
+  description = "Firebase project that signs people in with Google."
+  type        = string
+  default     = ""
+}
+
+variable "firebase_api_key" {
+  description = "Web API key of that Firebase project. It identifies the project and is public by design; access is limited by the project's authorised domains."
+  type        = string
+  default     = ""
+}
+
+variable "firebase_auth_domain" {
+  description = "Auth domain of that Firebase project, usually <project>.firebaseapp.com."
+  type        = string
+  default     = ""
+}
+
+variable "door_allowed_domains" {
+  description = "Google account domains let through the door."
+  type        = list(string)
+  default     = []
+}
+
+variable "door_allowed_emails" {
+  description = "Single Google accounts let through the door, besides the domains."
+  type        = list(string)
+  default     = []
+}

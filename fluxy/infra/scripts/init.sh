@@ -20,6 +20,11 @@ bundle exec rails r '
   Setting.set(%q(fqdn), ENV.fetch(%q(ZAMMAD_FQDN)))
   Setting.set(%q(http_type), %q(https))
 
+  # People sign in with Google at the door; the door tells the application who they are.
+  # The application is reachable only through the door, so it may trust that header.
+  Setting.set(%q(auth_sso), true)
+  Setting.set(%q(user_show_password_login), false)
+
   if Setting.get(%q(system_init_done))
     puts %q(first install: nothing to do)
   else

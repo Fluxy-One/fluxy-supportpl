@@ -1,0 +1,210 @@
+// Copyright (C) 2026 SIA Fluxy One
+// SPDX-License-Identifier: AGPL-3.0-only
+
+package main
+
+import (
+	"context"
+	"crypto"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/sha256"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/base64"
+	"encoding/json"
+	"encoding/pem"
+	"math/big"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+)
+
+type fixedToken string
+
+func (f fixedToken) token(context.Context) (string, error) { return string(f), nil }
+
+var now = time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+
+func testDoor(t *testing.T, upstream string) *door {
+	t.Helper()
+	d, err := newDoor(config{
+		upstream:       upstream,
+		firebaseAPIKey: "key",
+		firebaseDomain: "example.firebaseapp.com",
+		firebaseProj:   "proj",
+		allowedDomains: []string{"example.com"},
+		allowedEmails:  []string{"guest@example.org"},
+		cookieKey:      []byte(strings.Repeat("k", 32)),
+		sessionTTL:     time.Hour,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.tokens = fixedToken("door-token")
+	d.now = func() time.Time { return now }
+	return d
+}
+
+func TestAllowed(t *testing.T) {
+	d := testDoor(t, "http://app")
+	for email, want := range map[string]bool{
+		"ann@example.com":           true,
+		"Ann@Example.Com":           true,
+		"guest@example.org":         true,
+		"ann@example.org":           false,
+		"ann@example.com.evil.test": false,
+		"example.com":               false,
+	} {
+		if got := d.allowed(email); got != want {
+			t.Errorf("allowed(%q) = %v, want %v", email, got, want)
+		}
+	}
+}
+
+func TestSignedCookie(t *testing.T) {
+	d := testDoor(t, "http://app")
+	v := d.sign("ann@example.com", now.Add(time.Minute))
+	if got, err := d.verifySigned(v, now); err != nil || got != "ann@example.com" {
+		t.Fatalf("valid cookie: %q, %v", got, err)
+	}
+	if _, err := d.verifySigned(v, now.Add(2*time.Minute)); err == nil {
+		t.Error("expired cookie accepted")
+	}
+	payload, _, _ := strings.Cut(v, ".")
+	forged := base64.RawURLEncoding.EncodeToString([]byte("boss@example.com|9999999999"))
+	if _, err := d.verifySigned(forged+v[len(payload):], now); err == nil {
+		t.Error("forged cookie accepted")
+	}
+}
+
+func TestGuardAndProxy(t *testing.T) {
+	var seen http.Header
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = r.Header.Clone()
+		w.Write([]byte("app"))
+	}))
+	defer app.Close()
+	h := testDoor(t, app.URL).routes()
+	d := testDoor(t, app.URL)
+	cookie := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+
+	t.Run("page without session goes to sign-in", func(t *testing.T) {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.Header.Set("Accept", "text/html")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/__door/login" {
+			t.Fatalf("got %d %q", w.Code, w.Header().Get("Location"))
+		}
+	})
+	t.Run("API without session is refused and never reaches the app", func(t *testing.T) {
+		seen = nil
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/users/me", nil))
+		if w.Code != http.StatusUnauthorized || seen != nil {
+			t.Fatalf("got %d, app reached: %v", w.Code, seen != nil)
+		}
+	})
+	t.Run("password sign-in is closed", func(t *testing.T) {
+		r := httptest.NewRequest("POST", "/api/v1/signin", nil)
+		r.AddCookie(cookie)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusForbidden {
+			t.Fatalf("got %d", w.Code)
+		}
+	})
+	t.Run("visitor cannot claim an identity", func(t *testing.T) {
+		r := httptest.NewRequest("GET", "/auth/sso", nil)
+		r.AddCookie(cookie)
+		r.AddCookie(&http.Cookie{Name: "_zammad_session", Value: "z"})
+		r.Header.Set("X-Forwarded-User", "boss@example.com")
+		r.Header.Set("Remote-User", "boss@example.com")
+		r.Header.Set("Authorization", "Bearer visitor")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusOK {
+			t.Fatalf("got %d", w.Code)
+		}
+		if got := seen.Values("X-Forwarded-User"); len(got) != 1 || got[0] != "ann@example.com" {
+			t.Errorf("X-Forwarded-User = %v", got)
+		}
+		if seen.Get("Remote-User") != "" {
+			t.Error("Remote-User passed through")
+		}
+		if seen.Get("Authorization") != "Bearer door-token" {
+			t.Errorf("Authorization = %q", seen.Get("Authorization"))
+		}
+		if c := seen.Get("Cookie"); strings.Contains(c, cookieName) || !strings.Contains(c, "_zammad_session=z") {
+			t.Errorf("Cookie = %q", c)
+		}
+	})
+	t.Run("removed from the allow list loses access at once", func(t *testing.T) {
+		r := httptest.NewRequest("GET", "/api/v1/users/me", nil)
+		r.AddCookie(&http.Cookie{Name: cookieName, Value: d.sign("ann@example.org", now.Add(time.Minute))})
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusUnauthorized {
+			t.Fatalf("got %d", w.Code)
+		}
+	})
+	t.Run("sign-in page and its files are served", func(t *testing.T) {
+		for _, p := range []string{"/__door/login", "/__door/static/login.js", "/__door/static/login.css"} {
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest("GET", p, nil))
+			if w.Code != http.StatusOK {
+				t.Errorf("%s: %d", p, w.Code)
+			}
+		}
+	})
+}
+
+func TestVerifyIDToken(t *testing.T) {
+	key, _ := rsa.GenerateKey(rand.Reader, 2048)
+	tmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "t"}, NotBefore: now.Add(-time.Hour), NotAfter: now.Add(time.Hour)}
+	der, _ := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	certs, _ := json.Marshal(map[string]string{"k1": string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.Write(certs) }))
+	defer srv.Close()
+	v := newTokenVerifier("proj")
+	v.certsURL = srv.URL
+
+	mint := func(mod func(m map[string]any)) string {
+		m := map[string]any{
+			"iss": "https://securetoken.google.com/proj", "aud": "proj", "sub": "u1",
+			"iat": now.Unix(), "exp": now.Add(time.Hour).Unix(), "auth_time": now.Unix(),
+			"email": "ann@example.com", "email_verified": true,
+			"firebase": map[string]any{"sign_in_provider": "google.com"},
+		}
+		mod(m)
+		h, _ := json.Marshal(map[string]string{"alg": "RS256", "kid": "k1"})
+		c, _ := json.Marshal(m)
+		in := base64.RawURLEncoding.EncodeToString(h) + "." + base64.RawURLEncoding.EncodeToString(c)
+		sum := sha256.Sum256([]byte(in))
+		sig, _ := rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA256, sum[:])
+		return in + "." + base64.RawURLEncoding.EncodeToString(sig)
+	}
+
+	if c, err := v.verify(context.Background(), mint(func(map[string]any) {}), now); err != nil || c.Email != "ann@example.com" {
+		t.Fatalf("valid token: %v", err)
+	}
+	for name, mod := range map[string]func(map[string]any){
+		"other project":    func(m map[string]any) { m["aud"] = "other" },
+		"wrong issuer":     func(m map[string]any) { m["iss"] = "https://evil.example" },
+		"expired":          func(m map[string]any) { m["exp"] = now.Add(-time.Second).Unix() },
+		"old sign-in":      func(m map[string]any) { m["auth_time"] = now.Add(-10 * time.Minute).Unix() },
+		"password sign-in": func(m map[string]any) { m["firebase"] = map[string]any{"sign_in_provider": "password"} },
+		"email unverified": func(m map[string]any) { m["email_verified"] = false },
+	} {
+		if _, err := v.verify(context.Background(), mint(mod), now); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+	good := mint(func(map[string]any) {})
+	if _, err := v.verify(context.Background(), good[:len(good)-4]+"AAAA", now); err == nil {
+		t.Error("tampered signature accepted")
+	}
+}
