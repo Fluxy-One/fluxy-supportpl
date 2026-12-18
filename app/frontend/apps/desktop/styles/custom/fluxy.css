@@ -1,3 +1,6 @@
+/* Copyright (C) 2026 SIA Fluxy One */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
 /* Fluxy skin for the desktop app: Fluxy Website Design System colors and type. */
 
 @font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
@@ -85,4 +88,13 @@ h1 {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.01em;
+}
+
+/* The app draws Zammad's bird from an icon sprite; the Fluxy mark replaces it without touching the sprite. */
+svg.icon:has(> use[href='#icon-logo']) {
+  background: url('./fluxy-mark.svg') center / contain no-repeat;
+}
+
+svg.icon > use[href='#icon-logo'] {
+  display: none;
 }
