@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fluxy Support · Sign in</title>
-<meta name="description" content="Fluxy Support: your questions to Fluxy and our answers, each one on record.">
+<meta name="description" content="Fluxy Support: your questions to Fluxy, each one on record.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#00262d">
+<meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="/__door/static/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/__door/static/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/__door/static/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,19 +16,26 @@
 <body data-api-key="{{.APIKey}}" data-auth-domain="{{.AuthDomain}}" data-project-id="{{.ProjectID}}">
 <div class="page">
 
-  <section class="top" aria-labelledby="h1">
+  <header class="bar"><div class="field">
     <a class="brand" href="https://fluxy.one" aria-label="Fluxy">
       <span class="wordmark" translate="no"><span class="fl">fl</span>uxy</span><span class="sep" aria-hidden="true"></span><span class="product">Support</span>
     </a>
-    <div class="hero">
-      <p class="eyebrow">Fluxy Support</p>
-      <h1 id="h1">Every question, <em>on record.</em></h1>
-      <p class="lead">Your questions to Fluxy and our answers, kept as cases you can follow and show to an auditor.</p>
-    </div>
-  </section>
+  </div></header>
 
-  <section class="signin" aria-labelledby="h2">
-    <div class="box">
+  <main class="field main">
+    <section class="hero" aria-labelledby="h1">
+      <p class="eyebrow">Case desk</p>
+      <h1 id="h1">Your questions to Fluxy, <em>each one on record.</em></h1>
+      <p class="lead">Write to us, follow every answer and keep the record of what was asked and decided.</p>
+    </section>
+
+    <ol class="points" aria-label="How it works">
+      <li><span class="n">01</span><span class="t">Ask</span><span class="d">Send a question. It gets its own case number.</span></li>
+      <li><span class="n">02</span><span class="t">Follow</span><span class="d">See each reply and where your case stands.</span></li>
+      <li><span class="n">03</span><span class="t">Keep the record</span><span class="d">Every step is dated, ready to show when asked.</span></li>
+    </ol>
+
+    <section class="signin" aria-labelledby="h2">
       <h2 id="h2">Sign in</h2>
       <p>Sign in with your Google account.</p>
       <button class="gbtn" id="signin" type="button">
@@ -39,39 +46,16 @@
       <div class="notice" id="notice" role="status" aria-live="polite" hidden>
         <p class="notice-text" id="notice-text"></p>
       </div>
-      <p class="small">Access for Fluxy clients and staff. No access? Write to <a href="mailto:info@fluxy.one">info@fluxy.one</a>.</p>
-    </div>
-  </section>
+      <p class="small">No access? Write to <a href="mailto:info@fluxy.one">info@fluxy.one</a>.</p>
+      <p class="staff">Fluxy team: use your Fluxy Google account.</p>
+    </section>
+  </main>
 
-  <section class="doors-wrap" aria-label="What a case holds">
-    <div class="doors">
-      <div class="door">
-        <span class="n">01</span><span class="t">Your cases</span>
-        <span class="d">Every question you send, with its number and status.</span>
-      </div>
-      <div class="door">
-        <span class="n">02</span><span class="t">The record</span>
-        <span class="d">What you asked, what we answered, and when.</span>
-      </div>
-      <div class="door">
-        <span class="n">03</span><span class="t">Your contact</span>
-        <span class="d">A named person at Fluxy owns each case.</span>
-      </div>
-      <div class="door">
-        <span class="n">04</span><span class="t">Hosted in the EU</span>
-        <span class="d">Cases are kept in Google Cloud, Belgium.</span>
-      </div>
-      <div class="door wide quiet">
-        <span class="n">05</span><span class="t">Fluxy team</span>
-        <span class="d">Sign in with your Fluxy account.</span>
-      </div>
-    </div>
-  </section>
-
-  <footer class="foot">
+  <footer class="foot"><div class="field">
     <span>©2026 SIA Fluxy One</span>
+    <span class="slogan" translate="no">Fluxy. Let it Flow!</span>
     <a class="site" href="https://fluxy.one">Go to fluxy.one →</a>
-  </footer>
+  </div></footer>
 
 </div>
 </body>
