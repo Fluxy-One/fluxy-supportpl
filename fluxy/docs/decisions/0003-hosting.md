@@ -23,7 +23,7 @@ One container from the stock Zammad image runs the web server and the background
 | Memcached | not run | the cache lives in the container's files, shared by both processes |
 | Elasticsearch | off | search is limited without it |
 | Redis | not run | Zammad runs in its safe mode (`ZAMMAD_SAFE_MODE=1`), which ignores Redis |
-| Scheduled pings | none | nothing waits in the background until mail is connected |
+| Scheduled pings | a warm-up ping every 5 minutes in working hours (`warm.tf`) | a cold start takes about 40 s; a ping costs a fraction of a second |
 
 No Zammad file is changed for this.
 
@@ -55,6 +55,19 @@ First rollout, 2026-12-18:
 | Install job against Cloud SQL (smallest tier) | 3 min 35 s |
 | New instance, start to listening | 41 s |
 | Request to a warm instance | 0.3 to 0.5 s |
+
+Cold start, 2026-12-18:
+
+| What | Result |
+| --- | --- |
+| New instance on Cloud Run, start to ready | 40.5 to 40.6 s; second generation environment |
+| Same on the first generation environment | 48.3 s, so the service stays on the second |
+| Background worker started after the web server | 40.5 s, no gain, not kept |
+| Same image on a workstation, one CPU | 4 s |
+| Request that wakes the instance | waits for the start and gets its answer |
+| Request that arrives while the instance starts | waits about 21 s, then gets HTTP 500: only one instance is allowed |
+
+Cloud Run keeps an idle instance at its own discretion, so the ping lowers the odds of a cold start and does not remove them.
 
 ## Open, to be settled at the first review
 

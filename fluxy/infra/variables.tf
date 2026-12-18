@@ -79,3 +79,15 @@ variable "service_memory" {
   type        = string
   default     = "2Gi"
 }
+
+variable "warm_schedule" {
+  description = "When the warm-up ping runs, in cron form. Empty working hours mean a cold start of about 40 s for the first visitor."
+  type        = string
+  default     = "*/5 8-19 * * 1-5"
+}
+
+variable "warm_time_zone" {
+  description = "Time zone of warm_schedule."
+  type        = string
+  default     = "Europe/Riga"
+}
