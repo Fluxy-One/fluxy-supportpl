@@ -24,11 +24,11 @@ button.addEventListener("click", async () => {
     });
     await signOut(auth);
     if (res.status === 403) {
-      status.textContent = "This account has no access. Use your Fluxy Google account.";
+      status.textContent = "This Google account has no access. If you are a Fluxy client, ask your contact at Fluxy to open it.";
     } else if (!res.ok) {
       status.textContent = "Sign-in failed. Try again.";
     } else {
-      status.textContent = "Opening Fluxy Support. The first start of the day can take up to a minute.";
+      status.textContent = "Opening your cases. The first sign-in of the day can take up to a minute.";
       window.location.assign("/auth/sso");
       return;
     }
