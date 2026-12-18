@@ -28,10 +28,6 @@ resource "google_cloud_scheduler_job" "warm" {
 
   attempt_deadline = "120s"
 
-  retry_config {
-    retry_count = 0
-  }
-
   http_target {
     http_method = "GET"
     uri         = "${google_cloud_run_v2_service.support.uri}/"
