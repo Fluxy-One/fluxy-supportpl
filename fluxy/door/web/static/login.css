@@ -1,7 +1,22 @@
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: #f5f6f8; color: #1d2330; }
-main { width: min(360px, 90vw); padding: 32px; background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); text-align: center; }
-h1 { margin: 0 0 8px; font-size: 22px; }
-p { margin: 0 0 20px; color: #4a5263; }
-button { width: 100%; padding: 12px; font-size: 15px; border: 1px solid #c7ccd6; border-radius: 8px; background: #fff; cursor: pointer; }
-button:disabled { opacity: .6; cursor: default; }
-#status { margin: 16px 0 0; min-height: 1.2em; }
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url(fonts/lato-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url(fonts/lato-ext-400.woff2) format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url(fonts/lato-700.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url(fonts/lato-ext-700.woff2) format("woff2"); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url(fonts/lato-900.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url(fonts/lato-ext-900.woff2) format("woff2"); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+
+:root { --teal: #00262D; --lime: #ABEA14; --ink-70: #33555C; --hair: #E4EBEA; --mist: #F3F7F5; --white: #FFFFFF; --hero-on-dark: #EEF1F4; --radius: 6px; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: 1fr auto; place-items: center; font-family: Lato, system-ui, sans-serif; background: var(--teal); color: var(--hero-on-dark); -webkit-font-smoothing: antialiased; }
+main { width: min(400px, 90vw); padding: 40px 32px; background: var(--white); color: var(--teal); border-radius: var(--radius); box-shadow: 0 24px 64px rgba(0, 0, 0, .25); }
+.wordmark { margin: 0 0 24px; font-size: 30px; font-weight: 900; letter-spacing: -0.033em; line-height: 1; }
+.wordmark span { color: var(--lime); text-shadow: 0 0 1px rgba(0, 38, 45, .3); }
+h1 { margin: 0 0 8px; font-size: 22px; font-weight: 900; letter-spacing: -0.4px; }
+.lead { margin: 0 0 24px; font-size: 15px; color: var(--ink-70); line-height: 1.55; }
+button { width: 100%; padding: 12px 22px; font: 900 15px Lato, system-ui, sans-serif; letter-spacing: -0.2px; color: var(--white); background: var(--teal); border: 0; border-radius: var(--radius); cursor: pointer; transition: transform .15s, background .15s; }
+button:hover { background: #0A3B45; transform: translateY(-2px); }
+button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; transform: none; }
+#status { margin: 16px 0 0; min-height: 1.4em; font-size: 14px; color: var(--ink-70); }
+footer { padding: 20px; font-size: 12px; color: rgba(238, 241, 244, .6); }
+@media (prefers-reduced-motion: reduce) { button, button:hover { transition: none; transform: none; } }
