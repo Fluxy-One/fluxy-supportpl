@@ -86,6 +86,9 @@ resource "google_secret_manager_secret" "auto_wizard" {
 resource "google_secret_manager_secret_version" "auto_wizard" {
   secret      = google_secret_manager_secret.auto_wizard.id
   secret_data = base64encode(jsonencode(local.auto_wizard))
+
+  # A replaced version stays in Secret Manager; nothing is deleted.
+  deletion_policy = "ABANDON"
 }
 
 resource "google_secret_manager_secret_iam_member" "run" {
