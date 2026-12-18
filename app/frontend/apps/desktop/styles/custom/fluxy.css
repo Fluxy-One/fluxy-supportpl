@@ -86,3 +86,12 @@ h1 {
   font-weight: 400;
   letter-spacing: -0.01em;
 }
+
+/* The app draws Zammad's bird from an icon sprite; the Fluxy mark replaces it without touching the sprite. */
+svg.icon:has(> use[href='#icon-logo']) {
+  background: url('./fluxy-mark.svg') center / contain no-repeat;
+}
+
+svg.icon > use[href='#icon-logo'] {
+  display: none;
+}

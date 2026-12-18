@@ -1,0 +1,46 @@
+/* Fluxy skin for the mobile app: the app is dark only, so its greys become deep teal. */
+
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('./fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('./fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+
+:root {
+  --font-sans: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-black: #021f25;
+  --color-black-full: #00161a;
+
+  --color-gray: #9fb3b5;
+  --color-gray-100: #d9e4e3;
+  --color-normal: #d9e4e3;
+  --color-gray-150: #e2ebea;
+  --color-gray-200: #4c6a70;
+  --color-gray-300: #1b4850;
+  --color-gray-400: #0d353d;
+  --color-gray-500: #082d34;
+  --color-gray-600: #062a30;
+
+  --color-gray-highlight: #9fb3b526;
+  --color-gray-light: #00262d99;
+
+  --color-blue: #3fa3b3;
+  --color-blue-dark: #00262d;
+  --color-blue-highlight: #3fa3b319;
+}
+
+/* The page layout sets the font on body and html in an inline style; :root raises specificity above it. */
+:root,
+:root body {
+  font-family: var(--font-sans);
+}
+
+svg.icon:has(> use[href='#icon-logo']) {
+  background: url('./fluxy-mark.svg') center / contain no-repeat;
+}
+
+svg.icon > use[href='#icon-logo'] {
+  display: none;
+}
