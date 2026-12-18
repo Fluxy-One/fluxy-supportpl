@@ -288,6 +288,9 @@ func (d *door) proxy() http.Handler {
 				// Allowed by the door, but the application has no user for this account.
 				log.Printf("no application account: %s", emailFrom(req.Context()))
 				redirectResponse(resp, "/__door/login?e=no-account", true)
+			case req.URL.Path == "/auth/sso" && isRedirect(resp.StatusCode) && isAppRoot(resp.Header.Get("Location")):
+				// Clients work in the new interface; the old one stays reachable at /.
+				resp.Header.Set("Location", "/desktop/")
 			case req.URL.Path == "/auth/sso" && resp.StatusCode >= 500:
 				redirectResponse(resp, "/__door/login?e=app-unavailable", false)
 			case req.URL.Path == "/api/v1/signout" && req.Method == http.MethodDelete:
@@ -332,4 +335,17 @@ func stripCookie(r *http.Request, name string) {
 	if len(kept) > 0 {
 		r.Header.Set("Cookie", strings.Join(kept, "; "))
 	}
+}
+
+func isRedirect(code int) bool {
+	return code == http.StatusFound || code == http.StatusSeeOther || code == http.StatusMovedPermanently || code == http.StatusTemporaryRedirect
+}
+
+// isAppRoot reports whether a redirect target is the application start page, relative or absolute.
+func isAppRoot(location string) bool {
+	u, err := url.Parse(location)
+	if err != nil {
+		return false
+	}
+	return (u.Path == "" || u.Path == "/") && u.RawQuery == ""
 }

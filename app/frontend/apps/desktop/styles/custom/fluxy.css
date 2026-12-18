@@ -1,0 +1,88 @@
+/* Fluxy skin for the desktop app: Fluxy Website Design System colors and type. */
+
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('./fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('./fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('./fonts/fraunces-roman.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2026; }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('./fonts/fraunces-roman-ext.woff2') format('woff2'); unicode-range: U+0100-017E, U+0218-021B, U+1E00-1EFF; }
+
+:root {
+  --font-sans: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: Fraunces, Georgia, 'Times New Roman', serif;
+
+  /* Accent: Zammad's blue scale becomes Fluxy teal (ink #00262d). */
+  --color-blue-50: #fbfaf6;
+  --color-blue-75: #f5f3eb;
+  --color-blue-100: #e9efee;
+  --color-blue-200: #eef1ee;
+  --color-blue-300: #d5e2e2;
+  --color-blue-350: #e2eeee;
+  --color-blue-400: #c5d9da;
+  --color-blue-500: #b5cfd1;
+  --color-blue-550: #a9c8cb;
+  --color-blue-600: #4f9aa8;
+  --color-blue-700: #33555c;
+  --color-blue-800: #00262d;
+  --color-blue-850: #001a1f;
+  --color-blue-875: #00262d;
+  --color-blue-900: #00262d;
+  --color-blue-950: #00161a;
+
+  /* Light surfaces: paper and hairlines. */
+  --color-neutral-50: #fbfaf6;
+  --color-neutral-75: #f5f3eb;
+  --color-neutral-100: #e7e3d8;
+  --color-neutral-200: #e7e3d8;
+  --color-neutral-300: #d8d3c4;
+  --color-neutral-400: #cfc9b8;
+  --color-neutral-500: #7a8c90;
+  --color-neutral-800: #33555c;
+  --color-neutral-950: #00262d;
+
+  /* Dark surfaces: deep teal instead of grey. */
+  --color-gray-100: #3d6b73;
+  --color-gray-200: #2f5f67;
+  --color-gray-300: #23535b;
+  --color-gray-400: #1b4850;
+  --color-gray-500: #133e46;
+  --color-gray-600: #0d353d;
+  --color-gray-700: #082d34;
+  --color-gray-800: #04252b;
+  --color-gray-900: #021f25;
+
+  --color-stone-200: #a9b6b8;
+  --color-stone-400: #7a8c90;
+  --color-stone-500: #4c6a70;
+  --color-stone-700: #2c4a50;
+
+  --color-normal: #33555c;
+  --color-muted: #7a8c90;
+  --color-contrast: #00262d;
+
+}
+
+[data-theme='dark'] {
+  /* On teal the ink accent disappears: buttons and links take a light teal as bright as upstream's blue. */
+  --color-blue-800: #3fa3b3;
+  --color-blue-850: #4bb3c3;
+  --color-blue-700: #7fc0cb;
+  --color-blue-600: #9fd1d9;
+  --color-normal: #d9e4e3;
+  --color-muted: #9fb3b5;
+  --color-contrast: #fbfaf6;
+}
+
+/* The page layout sets the font on body and html in an inline style; :root raises specificity above it. */
+:root,
+:root body {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}

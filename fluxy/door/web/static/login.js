@@ -134,6 +134,8 @@ if (!auth) {
       if (res.ok) {
         busy(true, TEXT.opening);
         setTimeout(() => show(TEXT.slow, "info"), 5000);
+        // The new interface warns that it is a beta on first entry; clients are not the audience for that note.
+        try { localStorage.setItem("beta-ui-disclaimer", "true"); } catch (_) {}
         window.location.assign("/auth/sso");
         return;
       }

@@ -289,3 +289,30 @@ func TestApplicationUnreachable(t *testing.T) {
 		t.Fatalf("api: got %d", w.Code)
 	}
 }
+
+func TestSignInLandsInNewInterface(t *testing.T) {
+	loc := "/#"
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", loc)
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	for _, tc := range []struct{ from, want string }{
+		{"/#", "/desktop/"},
+		{"https://support.example.org/", "/desktop/"},
+		{"/desktop/tickets/1", "/desktop/tickets/1"},
+		{"/mobile/", "/mobile/"},
+	} {
+		loc = tc.from
+		r := httptest.NewRequest("GET", "/auth/sso", nil)
+		r.AddCookie(good)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if got := w.Header().Get("Location"); got != tc.want {
+			t.Errorf("%q: Location = %q, want %q", tc.from, got, tc.want)
+		}
+	}
+}

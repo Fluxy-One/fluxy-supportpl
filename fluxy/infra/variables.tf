@@ -24,6 +24,12 @@ variable "zammad_image_tag" {
   default     = "7.3.1-0044"
 }
 
+variable "zammad_own_image_tag" {
+  description = "Tag of the image built from this repository (fluxy/build/zammad.cloudbuild.yaml) in the images repository. Empty: the upstream image above is used, which is also the way back."
+  type        = string
+  default     = ""
+}
+
 variable "fqdn" {
   description = "Host name users open. Zammad compares the browser origin with it."
   type        = string
