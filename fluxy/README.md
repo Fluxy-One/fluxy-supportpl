@@ -10,8 +10,8 @@ so an update from Zammad cannot conflict with it.
 | `docs/upstream-sync.md` | How an update from Zammad is taken | in force |
 | `docs/decisions/` | Decisions, one file each, with status | see each file |
 | `ci/hooks/` | Local git hooks | in force |
-| `infra/` | Infrastructure as code | not started |
-| `door/` | Sign-in door in front of the application | not started |
+| `infra/` | Infrastructure as code | in force |
+| `door/` | Sign-in door in front of the application | in force; see `docs/decisions/0004-door.md` |
 | `addons/` | Zammad packages and front-end add-ons made by Fluxy | not started |
 
 ## Words used here
