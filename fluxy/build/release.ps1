@@ -18,14 +18,16 @@ param(
   [switch]$Rollback
 )
 
-$ErrorActionPreference = 'Stop'
+# Native tools write progress to stderr; failures are caught by exit codes, not by stream type.
+$ErrorActionPreference = 'Continue'
 $repoUrl = 'https://github.com/Fluxy-One/fluxy-supportpl'
 $infra = Join-Path $PSScriptRoot '..\infra'
 $tfvars = Join-Path $infra 'terraform.tfvars'
 $allowed = @('google_cloud_run_v2_service.support', 'google_cloud_run_v2_job.init')
 
-function Read-TfVar([string]$name) {
+function Read-TfVar([string]$name, [string]$default) {
   $line = Select-String -Path $tfvars -Pattern "^\s*$name\s*=\s*`"([^`"]*)`"" | Select-Object -First 1
+  if (-not $line -and $PSBoundParameters.ContainsKey('default')) { return $default }
   if (-not $line) { throw "$name is missing in terraform.tfvars" }
   $line.Matches[0].Groups[1].Value
 }
@@ -41,9 +43,9 @@ function Set-ImageTag([string]$tag) {
 }
 
 $project = Read-TfVar 'project_id'
-$region = Read-TfVar 'region'
+$region = Read-TfVar 'region' 'europe-west1'
 $previous = ''
-try { $previous = Read-TfVar 'zammad_own_image_tag' } catch { }
+$previous = Read-TfVar 'zammad_own_image_tag' ''
 
 if ($Rollback) {
   $tag = ''
@@ -56,16 +58,16 @@ if ($Rollback) {
   $tag = $Commit.Substring(0, 12)
   $image = "$region-docker.pkg.dev/$project/images/zammad:$tag"
 
-  gcloud artifacts docker images describe $image --project $project --format='value(image_summary.digest)' 2>$null | Out-Null
+  gcloud artifacts docker images describe $image --project $project --format='value(image_summary.digest)' 2>&1 | Out-Null
   if ($LASTEXITCODE -eq 0) {
     Write-Host "Image $tag is already built."
   } else {
     Write-Host "Building $tag from $repoUrl (about 7 minutes)."
     $started = Get-Date
     gcloud builds submit $repoUrl --git-source-revision=$Commit `
-      --config=(Join-Path $PSScriptRoot 'zammad.cloudbuild.yaml') `
+      "--config=$(Join-Path $PSScriptRoot 'zammad.cloudbuild.yaml')" `
       "--substitutions=_IMAGE=$image,_SHA=$Commit" `
-      --project $project --region $region --suppress-logs
+      --project $project --region $region --suppress-logs 2>&1 | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'Build failed; nothing was rolled out.' }
     Write-Host ("Built in {0:mm\:ss}." -f ((Get-Date) - $started))
   }
