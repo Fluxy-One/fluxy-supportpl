@@ -26,6 +26,11 @@ bundle exec rails r '
   Setting.set(%q(auth_sso), true)
   Setting.set(%q(user_show_password_login), false)
 
+  # The door sends a signed-in person straight to /desktop/. With device logging on, that page
+  # refuses a new session of an agent or administrator, because no browser fingerprint has been
+  # sent yet. Devices are a matter of the Google account behind the door.
+  Permission.find_by(name: %q(user_preferences.device))&.update!(active: false)
+
   # No websocket server runs. Without this the browser first tries the websocket path, then port 6042,
   # which over HTTPS hangs, and only then falls back to polling.
   Setting.set(%q(websocket_backend), %q(ajax))
