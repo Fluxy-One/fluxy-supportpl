@@ -120,3 +120,23 @@ func TestCompressedPagesGetUmamiToo(t *testing.T) {
 		t.Errorf("compressed page: encoding %q, body %.120q", w.Header().Get("Content-Encoding"), w.Body.String())
 	}
 }
+
+func TestPagesWithoutAHeadElementGetUmamiAfterTheTitle(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		w.Header().Set("Content-Security-Policy", "script-src 'self'")
+		w.Write([]byte("<!DOCTYPE HTML><html><meta charset=utf-8><title>Help</title><div>kb</div>"))
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	d.analytics, _ = newAnalytics(umamiSrc, "site-1")
+	r := httptest.NewRequest("GET", "/help/en-us", nil)
+	r.Header.Set("Accept", "text/html")
+	r.AddCookie(&http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))})
+	w := httptest.NewRecorder()
+	d.routes().ServeHTTP(w, r)
+	body := w.Body.String()
+	if !strings.Contains(body, "<title>Help</title><script src=\"/__door/static/analytics-filter.js") || !strings.Contains(w.Header().Get("Content-Security-Policy"), "https://stats.example.net") {
+		t.Errorf("page without a head element: policy %q, body %.300q", w.Header().Get("Content-Security-Policy"), body)
+	}
+}

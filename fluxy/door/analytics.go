@@ -89,7 +89,7 @@ func (d *door) addAnalytics(resp *http.Response) error {
 	if err != nil {
 		return err
 	}
-	if i := bytes.Index(body, []byte("</head>")); i >= 0 {
+	if i := headEnd(body); i >= 0 {
 		body = append(body[:i:i], append([]byte(d.analytics.tags(d.version)), body[i:]...)...)
 		resp.Header.Set("Content-Security-Policy", d.analytics.allowIn(resp.Header.Get("Content-Security-Policy")))
 	}
@@ -97,4 +97,16 @@ func (d *door) addAnalytics(resp *http.Response) error {
 	resp.ContentLength = int64(len(body))
 	resp.Header.Set("Content-Length", strconv.Itoa(len(body)))
 	return nil
+}
+
+// headEnd is where the tags go: before </head>, or after </title> in pages that leave the head
+// element implied, as the knowledge base does. -1: the page has neither.
+func headEnd(body []byte) int {
+	if i := bytes.Index(body, []byte("</head>")); i >= 0 {
+		return i
+	}
+	if i := bytes.Index(body, []byte("</title>")); i >= 0 {
+		return i + len("</title>")
+	}
+	return -1
 }
