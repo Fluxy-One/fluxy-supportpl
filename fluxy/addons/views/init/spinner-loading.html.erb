@@ -3,6 +3,10 @@
 <%# Fluxy loading screen of the new desktop and mobile apps, in place of the Zammad one. %>
 <%# Keeps the ids and classes the app script uses: loading-app, loading-animation, loading-failed. %>
 <%# The platform has a light theme only: the desktop app's theme switch is held at light before the app starts. %>
+<%# The app's own fonts load while this screen shows, so its text appears in Lato from the start. %>
+<link rel="preload" href="/fluxy/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fluxy/fonts/lato-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fluxy/fonts/lato-900.woff2" as="font" type="font/woff2" crossorigin>
 <%= javascript_tag nonce: true do -%>
 (function () {
   var root = document.documentElement

@@ -61,6 +61,7 @@ Added files do not need a row each. They live in these places:
 | 2026-12-21 | `app/assets/stylesheets/custom/fluxy.css`, `public/fluxy/fonts/` | Skin of the old interface and the fonts it loads (SIL Open Font License, files included). |
 | 2026-12-21 | `app/assets/stylesheets/custom_knowledge_base_public/fluxy.css` | Skin of the public knowledge base. |
 | 2026-12-21 | `fluxy/i18n/fluxy-terms.js` | Script that writes the Fluxy words into Zammad's custom translations. |
+| 2026-12-21 | `app/assets/javascripts/app/controllers/_dashboard/stats/zz_fluxy_waiting_time.coffee` | Repaints the dashboard's waiting-time dial in Fluxy teal. |
 | 2026-12-21 | `app/frontend/shared/addons/fluxy-live/` | Re-reading of the screen without Redis, its build-time weave manifest and its test. |
 
 ## Base updates
