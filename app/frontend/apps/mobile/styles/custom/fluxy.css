@@ -149,3 +149,27 @@ svg > use[href$='#icon-web'],
   border-color: #bbf7d0; /* dpp-action-200 */
   color: #0a2540; /* dpp-ink-1 */
 }
+
+/* Contrast. A green fill that carries white text is dpp-action-hover (5:1; the action green holds
+   3.4:1); a status label on its tint takes the deep shade of its colour. */
+:root {
+  --color-blue: #15803d; /* dpp-action-hover */
+  --color-blue-dark: #166534; /* dpp-action-deep */
+  --color-gray: #425466; /* dpp-ink-2: meta lines on the bg-3 ground */
+}
+
+[class~='bg-yellow-highlight'] {
+  --color-yellow: #92400e; /* dpp-attn-deep */
+}
+
+[class~='bg-green-highlight'] {
+  --color-green: #166534; /* dpp-action-deep */
+}
+
+[class~='bg-red-highlight'] {
+  --color-red: #991b1b; /* dpp-crit-text */
+}
+
+[class~='bg-blue-highlight'] {
+  --color-blue: #166534; /* dpp-action-deep */
+}

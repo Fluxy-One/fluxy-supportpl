@@ -143,3 +143,34 @@ select:focus-visible {
 .search-results:empty {
   display: none;
 }
+
+/* Tiles and boxes: one card shape of the public face. Zammad gives every box 2px corners and a
+   grey drop shadow through one shared rule, so the selectors repeat its weight. */
+.sections .section-inner,
+.section-inner.section-inner,
+.box.box,
+.feedback.feedback,
+.button.button {
+  background: #ffffff; /* dpp-pub-card */
+  border: 1px solid #e5e5ea; /* dpp-pub-line */
+  border-radius: 24px; /* dpp-r-3xl */
+  box-shadow: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sections a:hover .section-inner,
+.sections a:focus-visible .section-inner {
+  border-color: #d5dce4; /* dpp-border-strong */
+  box-shadow: 0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
+}
+
+.section-inner .title,
+.sections .title {
+  color: #1d1d1f; /* dpp-pub-ink */
+}
+
+.button.button {
+  border-radius: 6px; /* dpp-r-md */
+  background: #ffffff;
+  color: #1d1d1f;
+}
