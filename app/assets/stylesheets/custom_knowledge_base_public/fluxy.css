@@ -156,8 +156,8 @@ select:focus-visible {
   border: 0;
   box-shadow: none;
 }
-.search-field .js-search-input,
-.search-field input {
+.search .search-field input[type='search'],
+.search-field input[type='search'] {
   border-radius: 6px;
   border: 1px solid #d8d3c4;
   background: #fffefb;
@@ -167,7 +167,7 @@ select:focus-visible {
 .search-field input::placeholder {
   color: #7a8c90;
 }
-.search-field input:focus {
+.search .search-field input[type='search']:focus {
   outline: none;
   border-color: #00262d;
   box-shadow: 0 0 0 3px rgba(79, 154, 168, 0.45);
