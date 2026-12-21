@@ -96,3 +96,9 @@ svg.icon:has(> use[href='#icon-logo']) {
 svg.icon > use[href='#icon-logo'] {
   display: none;
 }
+
+/* Links to Zammad's own sites (translation platform, documentation) do not belong on a Fluxy surface. */
+a[href*='zammad.org'],
+a[href*='zammad.com'] {
+  display: none;
+}

@@ -170,3 +170,9 @@ a[href$='/personal-setting/linked-accounts'] {
 [class~='[--toolbar-radius:0.75rem]'] {
   --toolbar-radius: 6px; /* r */
 }
+
+/* Links to Zammad's own sites (translation platform, documentation) do not belong on a Fluxy surface. */
+a[href*='zammad.org'],
+a[href*='zammad.com'] {
+  display: none;
+}

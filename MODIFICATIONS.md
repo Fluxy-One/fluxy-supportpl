@@ -33,6 +33,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-21 | The platform has a light theme only. The desktop app's theme is held at light from the loading screen on and its appearance choice is hidden; the mobile app, drawn dark by Zammad, has its palette inverted to the light design system. Colours, radius, shadows and fonts follow the Fluxy Design System (Website). | `fluxy/addons/views/init/spinner-loading.html.erb`, `app/frontend/apps/desktop/styles/custom/fluxy.css`, `app/frontend/apps/mobile/styles/custom/fluxy.css` |
 | 2026-12-21 | The old interface (agents and administration) uses the Fluxy Design System colours, Lato and Fraunces, and the Fluxy mark in place of the bird; its dark theme shows the same light values. | `app/assets/stylesheets/custom/fluxy.css`, `public/fluxy/fonts/` |
 | 2026-12-21 | The public knowledge base uses the Fluxy Design System: Lato and Fraunces, paper, hairlines, cards, radius 6. | `app/assets/stylesheets/custom_knowledge_base_public/fluxy.css` |
+| 2026-12-21 | English interface words: "case" in place of "ticket" and "Fluxy Support" in place of "Zammad", as custom translations in the database (584 strings on 21.12); links to Zammad's own sites are hidden. The script that writes the translations is kept in the repository. | `fluxy/i18n/fluxy-terms.js`, the three skin files |
 | 2026-12-21 | The mobile app's install manifest (`/mobile/manifest.webmanifest`) is answered by the door with the name "Fluxy Support", short name "Fluxy" and Fluxy colors; the Zammad one says "Zammad". | `fluxy/door/door.go`, `fluxy/door/web/manifest.webmanifest` |
 | 2026-12-21 | Error pages of the application (status 400 and above, HTML, for a page request) are replaced by the door with Fluxy pages of the same status; Zammad's pages show the Phoenix, the bird and a dark theme. API answers are not touched. | `fluxy/door/door.go`, `fluxy/door/web/error.html` |
 | 2026-12-18 | Users who sign in through the door do not see the "New desktop BETA UI" notice: the door marks it as read in the browser. | `fluxy/door/web/static/login.js` |
@@ -57,6 +58,7 @@ Added files do not need a row each. They live in these places:
 | 2026-12-21 | `fluxy/addons/views/`, `config/initializers/fluxy_addon_views.rb` | Templates that take the place of Zammad templates at the same path. |
 | 2026-12-21 | `app/assets/stylesheets/custom/fluxy.css`, `public/fluxy/fonts/` | Skin of the old interface and the fonts it loads (SIL Open Font License, files included). |
 | 2026-12-21 | `app/assets/stylesheets/custom_knowledge_base_public/fluxy.css` | Skin of the public knowledge base. |
+| 2026-12-21 | `fluxy/i18n/fluxy-terms.js` | Script that writes the Fluxy words into Zammad's custom translations. |
 
 ## Base updates
 
