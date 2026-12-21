@@ -126,6 +126,14 @@ resource "google_cloud_run_v2_service" "door" {
         value = join(",", var.door_allowed_emails)
       }
       env {
+        name  = "DOOR_UMAMI_SRC"
+        value = var.umami_src
+      }
+      env {
+        name  = "DOOR_UMAMI_WEBSITE_ID"
+        value = var.umami_website_id
+      }
+      env {
         name = "DOOR_COOKIE_KEY"
         value_source {
           secret_key_ref {

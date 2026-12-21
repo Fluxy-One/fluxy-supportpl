@@ -145,3 +145,15 @@ variable "door_allowed_emails" {
   type        = list(string)
   default     = []
 }
+
+variable "umami_src" {
+  description = "Address of the Umami script that counts page views, for example https://stats.example.com/script.js. Empty: no page counting."
+  type        = string
+  default     = ""
+}
+
+variable "umami_website_id" {
+  description = "Website ID of this site in Umami."
+  type        = string
+  default     = ""
+}

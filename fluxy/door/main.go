@@ -25,6 +25,8 @@ type config struct {
 	allowedEmails  []string
 	cookieKey      []byte
 	sessionTTL     time.Duration
+	umamiSrc       string
+	umamiWebsiteID string
 }
 
 func main() {
@@ -38,6 +40,8 @@ func main() {
 		allowedEmails:  list(os.Getenv("DOOR_ALLOWED_EMAILS")),
 		cookieKey:      []byte(mustEnv("DOOR_COOKIE_KEY")),
 		sessionTTL:     12 * time.Hour,
+		umamiSrc:       os.Getenv("DOOR_UMAMI_SRC"),
+		umamiWebsiteID: os.Getenv("DOOR_UMAMI_WEBSITE_ID"),
 	}
 	if len(cfg.cookieKey) < 32 {
 		log.Fatal("DOOR_COOKIE_KEY must be at least 32 bytes")
