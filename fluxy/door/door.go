@@ -53,6 +53,7 @@ type door struct {
 	verifier *tokenVerifier
 	tokens   tokenSource
 	login    *template.Template
+	errPage  *template.Template
 	version  string
 	now      func() time.Time
 }
@@ -66,12 +67,17 @@ func newDoor(cfg config) (*door, error) {
 	if err != nil {
 		return nil, err
 	}
+	errTpl, err := template.ParseFS(web, "web/error.html")
+	if err != nil {
+		return nil, err
+	}
 	return &door{
 		cfg:      cfg,
 		upstream: u,
 		verifier: newTokenVerifier(cfg.firebaseProj),
 		tokens:   newMetadataTokens(cfg.upstream),
 		login:    tpl,
+		errPage:  errTpl,
 		version:  staticVersion(),
 		now:      time.Now,
 	}, nil
@@ -430,6 +436,8 @@ func (d *door) proxy() http.Handler {
 				resp.Header.Add("Set-Cookie", clearedCookie().String())
 			case isGraphQLSignOut(req.Context()) && resp.StatusCode == http.StatusOK:
 				return endDoorSessionOnSignOut(resp)
+			case isPage(req) && resp.StatusCode >= 400 && strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html"):
+				return d.replaceErrorPage(resp)
 			}
 			return nil
 		},
@@ -503,4 +511,37 @@ func isOpeningSite(r *http.Request) bool {
 	}
 	ref, err := url.Parse(r.Referer())
 	return r.Referer() == "" || err != nil || ref.Host != r.Host
+}
+
+// errorTexts are the words of the door's own error pages, by status class.
+var errorTexts = map[int][2]string{
+	http.StatusNotFound:            {"Page not found", "This address does not lead to a page of Fluxy Support. Check the address, or go to your cases."},
+	http.StatusForbidden:           {"No access to this page", "Your account cannot open this page. If you think it should, write to info@fluxy.one."},
+	http.StatusBadRequest:          {"This request could not be processed", "Go back and try again. If it keeps happening, write to info@fluxy.one."},
+	http.StatusInternalServerError: {"Fluxy Support did not open", "Try again in a minute. If it keeps happening, write to info@fluxy.one."},
+}
+
+// replaceErrorPage swaps the application's own error page, which is Zammad's, for a Fluxy one
+// with the same status code.
+func (d *door) replaceErrorPage(resp *http.Response) error {
+	key := resp.StatusCode
+	switch {
+	case key >= 500:
+		key = http.StatusInternalServerError
+	case key != http.StatusNotFound && key != http.StatusForbidden:
+		key = http.StatusBadRequest
+	}
+	texts := errorTexts[key]
+	var buf bytes.Buffer
+	if err := d.errPage.Execute(&buf, map[string]any{"Code": resp.StatusCode, "Title": texts[0], "Text": texts[1], "V": d.version}); err != nil {
+		return err
+	}
+	resp.Body.Close()
+	resp.Body = io.NopCloser(&buf)
+	resp.ContentLength = int64(buf.Len())
+	resp.Header.Set("Content-Length", strconv.Itoa(buf.Len()))
+	resp.Header.Del("Content-Encoding")
+	resp.Header.Set("Content-Type", "text/html; charset=utf-8")
+	resp.Header.Set("Cache-Control", "no-store")
+	return nil
 }
