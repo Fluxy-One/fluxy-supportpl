@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 # The waiting-time dial is painted on a canvas in a colour per state, from Zammad's green-to-orange
-# scale. After it is painted, its shape is repainted in Fluxy teal; the transparency stays.
+# scale. After it is painted, its shape is repainted in the platform green; the transparency stays.
 widget = App.Config.get('ticket_waiting_time', 'Stats')
 if widget?.controller
   original = widget.controller::renderWidgetClockFace
@@ -15,6 +15,6 @@ if widget?.controller
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.globalCompositeOperation = 'source-in'
     ctx.globalAlpha = 1
-    ctx.fillStyle = '#0a3b45'
+    ctx.fillStyle = '#16a34a'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.restore()

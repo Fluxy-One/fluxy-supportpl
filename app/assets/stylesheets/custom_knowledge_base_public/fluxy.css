@@ -1,61 +1,43 @@
 /* Copyright (C) 2026 SIA Fluxy One */
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/* Fluxy skin for the public knowledge base: Fluxy Design System (Website) tokens, light only.
-   Header and link colours come from the knowledge base settings (set to teal and paper there);
-   the rest of the page is set here. */
-
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2026; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman-ext.woff2') format('woff2'); unicode-range: U+0100-017E, U+0218-021B, U+1E00-1EFF; }
+/* Fluxy skin for the public knowledge base: DPP by Fluxy Design System, its public face (dpp-pub-*):
+   near-white ground, hairline dividers, round cards, the action green as the accent, system UI fonts.
+   Header and link colours come from the knowledge base settings (set to these values there). */
 
 html {
-  font-family: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: #1f4249; /* text-body */
-  background: #fbfaf6; /* paper */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', 'Noto Sans', system-ui, sans-serif; /* dpp-font-sans */
+  color: #1d1d1f; /* dpp-pub-ink */
+  background: #fbfbfd; /* dpp-pub-bg */
 }
 
 body {
-  background: #fbfaf6; /* paper */
-  color: #1f4249; /* text-body */
+  background: #fbfbfd; /* dpp-pub-bg */
+  color: #1d1d1f; /* dpp-pub-ink */
 }
 
 h1,
-h2 {
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-  color: #00262d; /* text-heading */
-}
-
+h2,
 h3,
 h4 {
-  color: #00262d; /* text-heading */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1d1d1f; /* dpp-pub-ink */
 }
 
 .header {
-  border-bottom: 1px solid #e7e3d8; /* hair */
-}
-
-.search-field,
-.search input {
-  border-color: #e7e3d8; /* hair */
-  border-radius: 6px; /* r */
-  background: #fffefb; /* surface-card */
-  color: #00262d; /* ink */
+  border-bottom: 1px solid #e5e5ea; /* dpp-pub-line */
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px); /* the public page's sticky header: the one place blur is allowed */
 }
 
 .search-results,
 .section-inner,
 .box {
-  background: #fffefb; /* surface-card */
-  border: 1px solid #e7e3d8; /* hair */
-  border-radius: 6px; /* r */
-  box-shadow: 0 1px 2px rgba(0, 38, 45, 0.05), 0 4px 16px rgba(0, 38, 45, 0.06); /* shadow-card */
+  background: #ffffff; /* dpp-pub-card */
+  border: 1px solid #e5e5ea; /* dpp-pub-line */
+  border-radius: 24px; /* dpp-r-3xl: public feature cards */
+  box-shadow: none;
 }
 
 .breadcrumb,
@@ -63,67 +45,55 @@ h4 {
 .sections-empty,
 .kb-item--empty,
 .footer {
-  color: #556d72; /* text-caption */
+  color: #6e6e73; /* dpp-pub-mute */
 }
 
 .footer {
-  background: #f5f3eb; /* paper-2 */
-  border-top: 1px solid #e7e3d8; /* hair */
+  background: #fafafa; /* dpp-pub-footer-bg */
+  border-top: 1px solid #e5e5ea; /* dpp-pub-line */
 }
 
 .btn,
 .button {
-  border-radius: 6px; /* r */
+  border-radius: 6px; /* dpp-r-md */
 }
 
 .tag {
-  border-radius: 999px; /* r-pill */
-  color: #fbfaf6; /* paper */
+  border-radius: 9999px; /* dpp-r-pill */
+  background: #f0fdf4; /* dpp-action-tint-soft */
+  color: #166534; /* dpp-action-deep */
 }
 
 .language-banner,
 .not-published-note {
-  background: #fdebc9; /* amber-soft */
-  color: #6b4a08; /* amber-ink */
+  background: #fffbeb; /* dpp-attn-tint-soft */
+  color: #92400e; /* dpp-attn-deep */
 }
 
-/* The editor's bar above the page: Zammad colours it by state; here it is the dark teal band,
-   with the state told by its text and a lime mark for published. */
+/* The editor's bar above the page: the state is told by its text and a mark at the left edge. */
 .topbar,
 .topbar[data-color] {
-  background: #00262d; /* teal */
-  color: #fbfaf6; /* paper */
+  background: #ffffff; /* dpp-bg-1 */
+  color: #0a2540; /* dpp-ink-1 */
+  border-bottom: 1px solid #e3e8ee; /* dpp-line */
 }
 
 .topbar[data-color='green'] {
-  box-shadow: inset 4px 0 0 #abea14; /* lime */
+  box-shadow: inset 4px 0 0 #16a34a; /* dpp-action */
 }
 
 .topbar[data-color='yellow'],
 .topbar[data-color='grey'] {
-  box-shadow: inset 4px 0 0 #fbb43c; /* amber */
+  box-shadow: inset 4px 0 0 #f59e0b; /* dpp-attn */
 }
 
 .topbar[data-color='red'] {
-  box-shadow: inset 4px 0 0 #b4462b; /* text-danger */
+  box-shadow: inset 4px 0 0 #df1b41; /* dpp-crit */
 }
 
-/* One hover language: a button rises by lift and takes one shadow; focus shows the ring. */
+/* Hover is a colour change only; focus is a blue border and a soft blue ring. */
 .btn {
-  transition:
-    transform 180ms cubic-bezier(0.2, 0.6, 0.2, 1),
-    box-shadow 180ms cubic-bezier(0.2, 0.6, 0.2, 1),
-    background-color 120ms cubic-bezier(0.2, 0.6, 0.2, 1);
-}
-
-.btn:hover:not(:disabled):not(.is-disabled) {
-  transform: translateY(-2px); /* lift */
-  box-shadow: 0 6px 18px rgba(0, 38, 45, 0.16); /* shadow-button-hover */
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 38, 45, 0.1); /* shadow-button */
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .btn:focus-visible,
@@ -132,7 +102,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(79, 154, 168, 0.45); /* ring */
+  box-shadow: 0 0 0 3px rgba(63, 115, 218, 0.25); /* dpp-info */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -143,14 +113,9 @@ select:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  .btn:hover:not(:disabled) {
-    transform: none;
-  }
 }
 
-/* Search: one field in the Fluxy shape. Zammad draws a white pill inside a box and an empty
-   results box under it. */
+/* Search: one field. Zammad draws a white pill inside a box and an empty results box under it. */
 .search-field {
   background: transparent;
   border: 0;
@@ -158,22 +123,22 @@ select:focus-visible {
 }
 .search .search-field input[type='search'],
 .search-field input[type='search'] {
-  border-radius: 6px;
-  border: 1px solid #d8d3c4;
-  background: #fffefb;
-  color: #00262d;
+  border-radius: 12px; /* dpp-r-xl */
+  border: 1px solid #e5e5ea; /* dpp-pub-line */
+  background: #ffffff; /* dpp-pub-card */
+  color: #1d1d1f; /* dpp-pub-ink */
   box-shadow: none;
 }
 .search-field input::placeholder {
-  color: #7a8c90;
+  color: #6e6e73; /* dpp-pub-mute */
 }
 .search .search-field input[type='search']:focus {
   outline: none;
-  border-color: #00262d;
-  box-shadow: 0 0 0 3px rgba(79, 154, 168, 0.45);
+  border-color: #3f73da; /* dpp-border-focus */
+  box-shadow: 0 0 0 3px rgba(63, 115, 218, 0.2); /* dpp-info */
 }
 .search-field .icon {
-  fill: #00262d;
+  fill: #1d1d1f; /* dpp-pub-ink */
 }
 .search-results:empty {
   display: none;

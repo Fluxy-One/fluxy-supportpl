@@ -1,10 +1,22 @@
 # Builds the application image from this repository (upstream Dockerfile plus the Fluxy skin).
 # Run: gcloud builds submit <repository URL> --git-source-revision=<commit>
-#        --config=fluxy/build/zammad.cloudbuild.yaml --substitutions=_IMAGE=<registry path>:<tag>,_SHA=<commit>
+#        --config=fluxy/build/zammad.cloudbuild.yaml
+#        --substitutions=_IMAGE=<registry path>:<tag>,_SHA=<commit>,_CACHE=<registry path>:<cache tag>
+# The layers that depend only on the gem and package lists (bundle install, pnpm install) are kept
+# in a cache image in the same registry and reused while those lists do not change.
 steps:
   - name: gcr.io/cloud-builders/docker
-    args: ['build', '--build-arg', 'COMMIT_SHA=${_SHA}', '--build-arg', 'BUILD_LABEL=fluxy', '-t', '${_IMAGE}', '.']
-images: ['${_IMAGE}']
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        docker buildx create --name fluxy --driver docker-container --use >/dev/null
+        docker buildx build \
+          --build-arg COMMIT_SHA=${_SHA} --build-arg BUILD_LABEL=fluxy \
+          --cache-from type=registry,ref=${_CACHE} \
+          --cache-to type=registry,ref=${_CACHE},mode=max,image-manifest=true,oci-mediatypes=true \
+          -t ${_IMAGE} --push .
 options:
   machineType: E2_HIGHCPU_8
   diskSizeGb: 100

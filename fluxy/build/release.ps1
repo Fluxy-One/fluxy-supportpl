@@ -66,7 +66,7 @@ if ($Rollback) {
     $started = Get-Date
     gcloud builds submit $repoUrl --git-source-revision=$Commit `
       "--config=$(Join-Path $PSScriptRoot 'zammad.cloudbuild.yaml')" `
-      "--substitutions=_IMAGE=$image,_SHA=$Commit" `
+      "--substitutions=_IMAGE=$image,_SHA=$Commit,_CACHE=$region-docker.pkg.dev/$project/images/zammad-build-cache:main" `
       --project $project --region $region --suppress-logs 2>&1 | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'Build failed; nothing was rolled out.' }
     Write-Host ("Built in {0:mm\:ss}." -f ((Get-Date) - $started))
