@@ -33,4 +33,10 @@ export const addonWeaveRules = [
       },
     ],
   },
+  {
+    // Phones always get the mobile interface (the door sends them back to it), so the account page
+    // has no "Continue to desktop" entry that would only reload the same page.
+    target: 'apps/mobile/pages/account/views/AccountOverview.vue',
+    template: [{ match: { component: 'CommonSectionMenuLink', attr: { name: 'icon-bg', value: 'bg-orange' } }, remove: true }],
+  },
 ]
