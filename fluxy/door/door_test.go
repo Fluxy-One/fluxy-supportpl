@@ -396,3 +396,26 @@ func TestSignInLandsInNewInterface(t *testing.T) {
 		}
 	}
 }
+
+func TestSiteIconsAreTheDoorsOwn(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("the application was asked for %s", r.URL.Path)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	for path := range siteIcons {
+		for _, c := range []*http.Cookie{nil, good} {
+			r := httptest.NewRequest("GET", path, nil)
+			if c != nil {
+				r.AddCookie(c)
+			}
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != http.StatusOK || w.Body.Len() == 0 {
+				t.Errorf("%s (signed in: %v): got %d, %d bytes", path, c != nil, w.Code, w.Body.Len())
+			}
+		}
+	}
+}
