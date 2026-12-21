@@ -419,3 +419,18 @@ func TestSiteIconsAreTheDoorsOwn(t *testing.T) {
 		}
 	}
 }
+
+func TestSignInPageNamesItsFilesByVersion(t *testing.T) {
+	d := testDoor(t, "http://127.0.0.1:1")
+	w := httptest.NewRecorder()
+	d.routes().ServeHTTP(w, httptest.NewRequest("GET", "/__door/login", nil))
+	body := w.Body.String()
+	if len(d.version) != 12 {
+		t.Fatalf("version = %q", d.version)
+	}
+	for _, want := range []string{"login.css?v=" + d.version, "login.js?v=" + d.version, "favicon.svg?v=" + d.version} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the page does not reference %s", want)
+		}
+	}
+}
