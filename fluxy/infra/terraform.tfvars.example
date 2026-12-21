@@ -18,3 +18,7 @@ firebase_api_key     = "your-web-api-key"
 firebase_auth_domain = "your-firebase-project.firebaseapp.com"
 door_allowed_domains = ["example.com"]
 door_allowed_emails  = []
+
+# Page counting with Umami (optional). Empty: off.
+umami_src        = ""
+umami_website_id = ""

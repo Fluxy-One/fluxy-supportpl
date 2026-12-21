@@ -48,14 +48,15 @@ var closedPaths = map[string]bool{
 }
 
 type door struct {
-	cfg      config
-	upstream *url.URL
-	verifier *tokenVerifier
-	tokens   tokenSource
-	login    *template.Template
-	errPage  *template.Template
-	version  string
-	now      func() time.Time
+	cfg       config
+	upstream  *url.URL
+	verifier  *tokenVerifier
+	tokens    tokenSource
+	login     *template.Template
+	errPage   *template.Template
+	version   string
+	now       func() time.Time
+	analytics analytics
 }
 
 func newDoor(cfg config) (*door, error) {
@@ -71,15 +72,20 @@ func newDoor(cfg config) (*door, error) {
 	if err != nil {
 		return nil, err
 	}
+	an, err := newAnalytics(cfg.umamiSrc, cfg.umamiWebsiteID)
+	if err != nil {
+		return nil, err
+	}
 	return &door{
-		cfg:      cfg,
-		upstream: u,
-		verifier: newTokenVerifier(cfg.firebaseProj),
-		tokens:   newMetadataTokens(cfg.upstream),
-		login:    tpl,
-		errPage:  errTpl,
-		version:  staticVersion(),
-		now:      time.Now,
+		analytics: an,
+		cfg:       cfg,
+		upstream:  u,
+		verifier:  newTokenVerifier(cfg.firebaseProj),
+		tokens:    newMetadataTokens(cfg.upstream),
+		login:     tpl,
+		errPage:   errTpl,
+		version:   staticVersion(),
+		now:       time.Now,
 	}, nil
 }
 
@@ -161,7 +167,7 @@ func (d *door) serveLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h := w.Header()
-	h.Set("Content-Security-Policy", strings.Join([]string{
+	h.Set("Content-Security-Policy", d.analytics.allowIn(strings.Join([]string{
 		"default-src 'self'",
 		"script-src 'self' https://www.gstatic.com https://apis.google.com",
 		"connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
@@ -169,9 +175,10 @@ func (d *door) serveLogin(w http.ResponseWriter, r *http.Request) {
 		"img-src 'self' data:",
 		"style-src 'self'",
 		"frame-ancestors 'none'",
-	}, "; "))
+	}, "; ")))
 	h.Set("Cache-Control", "no-store")
-	err := d.login.Execute(w, map[string]string{
+	err := d.login.Execute(w, map[string]any{
+		"Analytics":  template.HTML(d.analytics.tags(d.version)),
 		"APIKey":     d.cfg.firebaseAPIKey,
 		"AuthDomain": d.cfg.firebaseDomain,
 		"ProjectID":  d.cfg.firebaseProj,
@@ -411,6 +418,10 @@ func (d *door) proxy() http.Handler {
 			h.Set("X-Forwarded-Proto", "https")
 			h.Set("X-Forwarded-Host", pr.In.Host)
 			stripCookie(pr.Out, cookieName)
+			if isPage(pr.In) {
+				// Pages come back uncompressed to the door, which adds its tags to them.
+				h.Del("Accept-Encoding")
+			}
 			tok, err := d.tokens.token(pr.In.Context())
 			if err != nil {
 				log.Printf("upstream token: %v", err)
@@ -437,9 +448,11 @@ func (d *door) proxy() http.Handler {
 			case isGraphQLSignOut(req.Context()) && resp.StatusCode == http.StatusOK:
 				return endDoorSessionOnSignOut(resp)
 			case isPage(req) && resp.StatusCode >= 400 && strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html"):
-				return d.replaceErrorPage(resp)
+				if err := d.replaceErrorPage(resp); err != nil {
+					return err
+				}
 			}
-			return nil
+			return d.addAnalytics(resp)
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			log.Printf("application unreachable: %s %s: %v", r.Method, r.URL.Path, err)
