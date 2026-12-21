@@ -160,3 +160,19 @@ resource "google_cloud_run_v2_service_iam_member" "door_public" {
   role     = "roles/run.invoker"
   member   = "allUsers"
 }
+
+# Google issues the certificate for this host once its DNS record resolves.
+resource "google_cloud_run_domain_mapping" "door" {
+  count = var.door_image == "" || var.door_domain == "" ? 0 : 1
+
+  location = var.region
+  name     = var.door_domain
+
+  metadata {
+    namespace = var.project_id
+  }
+
+  spec {
+    route_name = google_cloud_run_v2_service.door[0].name
+  }
+}
