@@ -521,3 +521,44 @@ func TestMobileManifestIsFluxys(t *testing.T) {
 		}
 	}
 }
+
+func TestApplicationErrorPagesAreFluxys(t *testing.T) {
+	status := http.StatusNotFound
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		w.WriteHeader(status)
+		w.Write([]byte("<h1>404: Requested resource was not found</h1> Phoenix Zammad"))
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	do := func(path, accept string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", path, nil)
+		r.Header.Set("Accept", accept)
+		r.AddCookie(good)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	for _, tc := range []struct {
+		code int
+		want string
+	}{
+		{http.StatusNotFound, "Page not found"},
+		{http.StatusForbidden, "No access to this page"},
+		{http.StatusUnprocessableEntity, "This request could not be processed"},
+		{http.StatusInternalServerError, "Fluxy Support did not open"},
+	} {
+		status = tc.code
+		w := do("/no-such-page", "text/html")
+		body := w.Body.String()
+		if w.Code != tc.code || !strings.Contains(body, tc.want) || strings.Contains(body, "Zammad") || strings.Contains(body, "Phoenix") {
+			t.Errorf("%d: got %d, body %.120q", tc.code, w.Code, body)
+		}
+	}
+	status = http.StatusNotFound
+	if w := do("/api/v1/nothing", "application/json"); !strings.Contains(w.Body.String(), "Phoenix") {
+		t.Error("an API answer was replaced")
+	}
+}

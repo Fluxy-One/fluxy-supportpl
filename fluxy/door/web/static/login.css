@@ -131,3 +131,7 @@ h1 em{font-style:italic;white-space:nowrap}
   .signin{padding-top:20px;padding-bottom:20px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.page--error{display:block;min-height:100vh;min-height:100dvh;background:var(--teal)}
+.page--error .top{padding-bottom:64px}
+.error-home{color:var(--lime);font-weight:700;text-decoration:none;display:inline-block;padding:12px 0}
+.error-home:hover,.error-home:focus-visible{text-decoration:underline}

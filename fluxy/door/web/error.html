@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{.Title}} - Fluxy Support</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#00262d">
+<link rel="icon" href="/favicon.ico?v={{.V}}" sizes="any">
+<link rel="icon" href="/favicon.svg?v={{.V}}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{.V}}">
+<link rel="preload" href="/__door/static/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/__door/static/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/__door/static/fonts/lato-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/__door/static/login.css?v={{.V}}">
+</head>
+<body>
+<div class="page page--error">
+  <section class="top" aria-labelledby="h1">
+    <a class="brand" href="/" aria-label="Fluxy Support">
+      <span class="wordmark" translate="no"><span class="fl">fl</span>uxy</span><span class="sep" aria-hidden="true"></span><span class="product">Support</span>
+    </a>
+    <div class="hero">
+      <p class="eyebrow">Error {{.Code}}</p>
+      <h1 id="h1">{{.Title}}</h1>
+      <p class="lead">{{.Text}}</p>
+      <p class="lead"><a class="error-home" href="/">Go to Fluxy Support</a></p>
+    </div>
+  </section>
+</div>
+</body>
+</html>
