@@ -1,7 +1,8 @@
 /* Copyright (C) 2026 SIA Fluxy One */
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/* Fluxy skin for the desktop app: Fluxy Website Design System colors and type. */
+/* Fluxy skin for the desktop app: Fluxy Design System (Website) tokens, light theme only.
+   Every colour below is a token of the design system; the token name is in the comment. */
 
 @font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
@@ -15,73 +16,130 @@
 :root {
   --font-sans: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: Fraunces, Georgia, 'Times New Roman', serif;
+  /* The design system has no web monospace: technical values are set in Lato, whose digits are tabular. */
+  --font-mono: Lato, ui-monospace, monospace;
 
-  /* Accent: Zammad's blue scale becomes Fluxy teal (ink #00262d). */
-  --color-blue-50: #fbfaf6;
-  --color-blue-75: #f5f3eb;
-  --color-blue-100: #e9efee;
-  --color-blue-200: #eef1ee;
-  --color-blue-300: #d5e2e2;
-  --color-blue-350: #e2eeee;
-  --color-blue-400: #c5d9da;
-  --color-blue-500: #b5cfd1;
-  --color-blue-550: #a9c8cb;
-  --color-blue-600: #4f9aa8;
-  --color-blue-700: #33555c;
-  --color-blue-800: #00262d;
-  --color-blue-850: #001a1f;
-  --color-blue-875: #00262d;
-  --color-blue-900: #00262d;
-  --color-blue-950: #00161a;
+  /* One radius on cards, buttons, inputs and tiles; pill only for chips, avatars and dots. */
+  --radius-xs: 4px; /* r-sm */
+  --radius-sm: 4px; /* r-sm */
+  --radius-md: 6px; /* r */
+  --radius-lg: 6px; /* r */
+  --radius-xl: 6px; /* r */
+  --radius-2xl: 6px; /* r */
+  --radius-3xl: 6px; /* r */
 
-  /* Light surfaces: paper and hairlines. */
-  --color-neutral-50: #fbfaf6;
-  --color-neutral-75: #f5f3eb;
-  --color-neutral-100: #e7e3d8;
-  --color-neutral-200: #e7e3d8;
-  --color-neutral-300: #d8d3c4;
-  --color-neutral-400: #cfc9b8;
-  --color-neutral-500: #7a8c90;
-  --color-neutral-800: #33555c;
-  --color-neutral-950: #00262d;
+  --shadow-xs: 0 1px 2px rgba(0, 38, 45, 0.1); /* shadow-button */
+  --shadow-sm: 0 1px 2px rgba(0, 38, 45, 0.05), 0 4px 16px rgba(0, 38, 45, 0.06); /* shadow-card */
+  --shadow: 0 1px 2px rgba(0, 38, 45, 0.05), 0 4px 16px rgba(0, 38, 45, 0.06); /* shadow-card */
+  --shadow-md: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
+  --shadow-lg: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
+  --shadow-xl: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
 
-  /* Dark surfaces: deep teal instead of grey. */
-  --color-gray-100: #3d6b73;
-  --color-gray-200: #2f5f67;
-  --color-gray-300: #23535b;
-  --color-gray-400: #1b4850;
-  --color-gray-500: #133e46;
-  --color-gray-600: #0d353d;
-  --color-gray-700: #082d34;
-  --color-gray-800: #04252b;
-  --color-gray-900: #021f25;
+  --color-black: #00262d; /* ink */
+  --color-white: #fffefb; /* surface-card */
+  --color-alpha-800: rgba(0, 38, 45, 0.1); /* bg-ink-a1 */
+  --color-alpha-900: rgba(0, 38, 45, 0.72); /* bg-ink-a72 */
 
-  --color-stone-200: #a9b6b8;
-  --color-stone-400: #7a8c90;
-  --color-stone-500: #4c6a70;
-  --color-stone-700: #2c4a50;
+  /* Primary: Zammad's blue becomes teal ink, which speaks on light; tints are paper and lime washes. */
+  --color-blue-50: #fbfaf6; /* paper */
+  --color-blue-75: #f5f3eb; /* paper-2 */
+  --color-blue-100: #f5f3eb; /* paper-2 */
+  --color-blue-200: #f5f3eb; /* paper-2 */
+  --color-blue-300: #e7e3d8; /* hair */
+  --color-blue-350: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --color-blue-400: #d8d3c4; /* hair-strong */
+  --color-blue-500: #d8d3c4; /* hair-strong */
+  --color-blue-550: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
+  --color-blue-600: #7a8c90; /* ink-50 */
+  --color-blue-700: #123e47; /* teal-600 */
+  --color-blue-800: #00262d; /* teal */
+  --color-blue-850: #0a3b45; /* teal-700 */
+  --color-blue-875: #00262d; /* teal */
+  --color-blue-900: #00262d; /* teal */
+  --color-blue-950: #00262d; /* teal */
 
-  --color-normal: #33555c;
-  --color-muted: #7a8c90;
-  --color-contrast: #00262d;
+  /* Paper and hairlines. */
+  --color-neutral-50: #fbfaf6; /* paper */
+  --color-neutral-75: #f5f3eb; /* paper-2 */
+  --color-neutral-100: #e7e3d8; /* hair */
+  --color-neutral-200: #e7e3d8; /* hair */
+  --color-neutral-300: #d8d3c4; /* hair-strong */
+  --color-neutral-400: #d8d3c4; /* hair-strong */
+  --color-neutral-500: #7a8c90; /* ink-50 */
+  --color-neutral-700: #a9b6b8; /* ink-30 */
+  --color-neutral-800: #37545a; /* text-secondary */
+  --color-neutral-950: #00262d; /* teal */
 
-}
+  /* Dark surfaces (the navigation bar): the teal family. */
+  --color-gray-100: #37545a; /* text-secondary */
+  --color-gray-200: #1f4249; /* ink-70 */
+  --color-gray-300: #123e47; /* teal-600 */
+  --color-gray-400: #123e47; /* teal-600 */
+  --color-gray-500: #0a3b45; /* teal-700 */
+  --color-gray-600: #073b40; /* teal2 */
+  --color-gray-700: #073b40; /* teal2 */
+  --color-gray-800: #00262d; /* teal */
+  --color-gray-900: #00262d; /* teal */
 
-[data-theme='dark'] {
-  /* On teal the ink accent disappears: buttons and links take a light teal as bright as upstream's blue. */
-  --color-blue-800: #3fa3b3;
-  --color-blue-850: #4bb3c3;
-  --color-blue-700: #7fc0cb;
-  --color-blue-600: #9fd1d9;
-  --color-normal: #d9e4e3;
-  --color-muted: #9fb3b5;
-  --color-contrast: #fbfaf6;
+  --color-stone-200: #a9b6b8; /* ink-30 */
+  --color-stone-400: #7a8c90; /* ink-50 */
+  --color-stone-500: #556d72; /* text-caption */
+  --color-stone-700: #37545a; /* text-secondary */
+
+  --color-normal: #1f4249; /* text-body */
+  --color-muted: #556d72; /* text-caption */
+  --color-contrast: #00262d; /* text-heading */
+
+  /* Positive. */
+  --color-green-100: #f5f3eb; /* paper-2 */
+  --color-green-200: #e7e3d8; /* hair */
+  --color-green-250: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --color-green-300: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
+  --color-green-350: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
+  --color-green-400: #166534; /* text-positive */
+  --color-green-500: #166534; /* text-positive */
+  --color-green-700: #166534; /* text-positive */
+  --color-green-900: #166534; /* text-positive */
+
+  /* Attention: the amber family. */
+  --color-yellow-50: #fdebc9; /* amber-soft */
+  --color-yellow-100: #fdebc9; /* amber-soft */
+  --color-yellow-150: #fbb43c; /* amber */
+  --color-yellow-200: #fdebc9; /* amber-soft */
+  --color-yellow-300: #fbb43c; /* amber */
+  --color-yellow-500: #fbb43c; /* amber */
+  --color-yellow-600: #fbb43c; /* amber */
+  --color-yellow-700: #fbb43c; /* amber */
+  --color-yellow-750: #6b4a08; /* amber-ink */
+  --color-yellow-800: #6b4a08; /* amber-ink */
+  --color-yellow-900: #6b4a08; /* amber-ink */
+
+  /* Danger: one red. */
+  --color-red-50: #fdebc9; /* amber-soft */
+  --color-red-300: #b4462b; /* text-danger */
+  --color-red-400: #b4462b; /* text-danger */
+  --color-red-500: #b4462b; /* text-danger */
+  --color-red-600: #b4462b; /* text-danger */
+  --color-red-900: #b4462b; /* text-danger */
+
+  /* Zammad's pink and purple have no place in the design system: badges take danger, highlights lime. */
+  --color-pink-100: #fdebc9; /* amber-soft */
+  --color-pink-150: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --color-pink-200: #abea14; /* lime */
+  --color-pink-300: #b4462b; /* text-danger */
+  --color-pink-500: #b4462b; /* text-danger */
+  --color-pink-700: #b4462b; /* text-danger */
+  --color-purple-100: #e7eefb; /* bg-info-tint */
+  --color-purple-200: #1e3a8a; /* text-info */
+  --color-purple-250: #1e3a8a; /* text-info */
+  --color-purple-700: #1e3a8a; /* text-info */
 }
 
 /* The page layout sets the font on body and html in an inline style; :root raises specificity above it. */
 :root,
 :root body {
   font-family: var(--font-sans);
+  background-color: #fbfaf6; /* paper */
 }
 
 h1 {
@@ -96,5 +154,10 @@ svg.icon:has(> use[href='#icon-logo']) {
 }
 
 svg.icon > use[href='#icon-logo'] {
+  display: none;
+}
+
+/* Light theme only: the appearance choice is not offered. */
+a[href$='/personal-setting/appearance'] {
   display: none;
 }

@@ -2,16 +2,22 @@
 <%# SPDX-License-Identifier: AGPL-3.0-only %>
 <%# Fluxy loading screen of the new desktop and mobile apps, in place of the Zammad one. %>
 <%# Keeps the ids and classes the app script uses: loading-app, loading-animation, loading-failed. %>
+<%# The platform has a light theme only: the desktop app's theme switch is held at light before the app starts. %>
+<%= javascript_tag nonce: true do -%>
+(function () {
+  var root = document.documentElement
+  var keepLight = function () {
+    if (root.dataset.theme && root.dataset.theme !== 'light') root.dataset.theme = 'light'
+    if (root.style.colorScheme && root.style.colorScheme !== 'light') root.style.colorScheme = 'light'
+  }
+  keepLight()
+  new MutationObserver(keepLight).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style'] })
+})()
+<% end -%>
 <style>
 :root {
   --background-primary: #fbfaf6;
   --text-contrast: #00262d;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background-primary: #00262d;
-    --text-contrast: #fbfaf6;
-  }
 }
 body,
 html,
