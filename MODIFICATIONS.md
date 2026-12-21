@@ -41,6 +41,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-21 | Signing out in the new desktop or mobile interface ends the door session too and lands on the door's signed-out page, not on the application's own sign-in page. | `fluxy/door/door.go` |
 | 2026-12-21 | The browser and home-screen icons of every page (`/favicon.ico`, `/apple-touch-icon.png`, the mobile app icons) are the Fluxy icons served by the door, not the Zammad files. | `fluxy/door/door.go`, `fluxy/door/web/static/icons/` |
 | 2026-12-21 | Device logging is off: the permission `user_preferences.device` is inactive. No device list in the profile, no mail about a sign-in from a new device or country. | `fluxy/infra/scripts/init.sh` |
+| 2026-12-21 | The new desktop and mobile interfaces re-read what is on screen after every change the person makes and every 15 seconds while the tab is visible, and do not show the "connection lost" notice. Zammad updates these screens live over a channel that needs Redis, which this installation does not run. | `app/frontend/shared/addons/fluxy-live/` (woven into `AppDesktop.vue` and `AppMobile.vue` at build time; the files stay unchanged) |
 
 ## Files added by Fluxy
 
@@ -59,6 +60,7 @@ Added files do not need a row each. They live in these places:
 | 2026-12-21 | `app/assets/stylesheets/custom/fluxy.css`, `public/fluxy/fonts/` | Skin of the old interface and the fonts it loads (SIL Open Font License, files included). |
 | 2026-12-21 | `app/assets/stylesheets/custom_knowledge_base_public/fluxy.css` | Skin of the public knowledge base. |
 | 2026-12-21 | `fluxy/i18n/fluxy-terms.js` | Script that writes the Fluxy words into Zammad's custom translations. |
+| 2026-12-21 | `app/frontend/shared/addons/fluxy-live/` | Re-reading of the screen without Redis, its build-time weave manifest and its test. |
 
 ## Base updates
 
