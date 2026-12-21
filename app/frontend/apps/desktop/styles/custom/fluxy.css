@@ -325,3 +325,19 @@ button[class*='hover:outline-blue-600']:hover {
   --color-green-400: #166534; /* dpp-action-deep */
   --color-green-500: #166534; /* dpp-action-deep */
 }
+
+/* Popovers and menus: white, the one deep shadow (dpp-sh-pop); their items are ink, not links. */
+.popover.fixed {
+  background-color: #ffffff; /* dpp-bg-1 */
+  box-shadow: 0 18px 40px -12px rgba(10, 37, 64, 0.18), 0 4px 8px -4px rgba(10, 37, 64, 0.06); /* dpp-sh-pop */
+}
+
+.popover.fixed a[class~='text-blue-800'] {
+  --color-blue-800: #425466; /* dpp-ink-2 */
+  --color-blue-850: #0a2540; /* dpp-ink-1 */
+}
+
+.popover.fixed a[class~='text-blue-800']:hover {
+  background-color: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  text-decoration: none;
+}
