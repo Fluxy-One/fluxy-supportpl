@@ -1,0 +1,98 @@
+<%# Copyright (C) 2026 SIA Fluxy One %>
+<%# SPDX-License-Identifier: AGPL-3.0-only %>
+<%# Fluxy loading screen of the new desktop and mobile apps, in place of the Zammad one. %>
+<%# Keeps the ids and classes the app script uses: loading-app, loading-animation, loading-failed. %>
+<style>
+:root {
+  --background-primary: #fbfaf6;
+  --text-contrast: #00262d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background-primary: #00262d;
+    --text-contrast: #fbfaf6;
+  }
+}
+body,
+html,
+#loading-app,
+#app[data-loaded="true"] {
+  height: 100%;
+}
+html {
+  background-color: var(--background-primary);
+}
+body,
+html {
+  margin: 0;
+  font-family: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 21px;
+}
+#loading-app {
+  display: flex;
+}
+.loading-main {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.loading-animation {
+  display: block;
+  animation: fluxy-loading-pulse 1.4s ease-in-out infinite;
+}
+@keyframes fluxy-loading-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-animation { animation: none; }
+}
+.loading-animation.error {
+  filter: blur(1px);
+  animation: none;
+}
+.loading-sr-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.loading-failed,
+.noscript-message {
+  color: var(--text-contrast);
+  width: 220px;
+  text-align: center;
+  margin-top: 16px;
+  font-weight: 700;
+}
+.loading-failed {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.loading-failed.active {
+  opacity: 1;
+}
+</style>
+<div id="loading-app">
+  <div class="loading-main">
+    <svg class="loading-animation" width="56" height="56" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="#00262D" stroke="#548890" stroke-width="2"/><g fill="#ABEA14" transform="translate(10.500 5.000) scale(0.11224)"><path d="M98 146.998L49 196H0V146.998L49 98H98V146.998Z"/><path d="M97.3241 49L48.6645 98H0V49L48.6645 0H97.3241V49Z"/></g></svg>
+    <div class="loading-sr-text">
+      <%= Translation.translate(local_assigns[:locale], 'Loading…') %>
+    </div>
+    <div class="loading-failed" aria-hidden="true">
+      <%= Translation.translate(local_assigns[:locale], 'Loading failed, please try again later.') %>
+    </div>
+    <noscript>
+      <style>
+        .loading-animation { animation: none !important; }
+      </style>
+      <div class="noscript-message">Turn on JavaScript to use Fluxy Support.</div>
+    </noscript>
+  </div>
+</div>

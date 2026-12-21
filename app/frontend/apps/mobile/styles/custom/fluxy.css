@@ -47,3 +47,8 @@ svg.icon:has(> use[href='#icon-logo']) {
 svg.icon > use[href='#icon-logo'] {
   display: none;
 }
+
+/* The mobile app's Tailwind theme names Fira Sans for font-sans; the skin replaces it. */
+.font-sans {
+  font-family: var(--font-sans);
+}
