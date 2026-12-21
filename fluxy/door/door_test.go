@@ -135,8 +135,11 @@ func TestGuardAndProxy(t *testing.T) {
 		if seen.Get("Remote-User") != "" {
 			t.Error("Remote-User passed through")
 		}
-		if seen.Get("Authorization") != "Bearer door-token" {
-			t.Errorf("Authorization = %q", seen.Get("Authorization"))
+		if seen.Get("X-Serverless-Authorization") != "Bearer door-token" {
+			t.Errorf("X-Serverless-Authorization = %q", seen.Get("X-Serverless-Authorization"))
+		}
+		if seen.Get("Authorization") != "" {
+			t.Errorf("Authorization reached the application: %q", seen.Get("Authorization"))
 		}
 		if c := seen.Get("Cookie"); strings.Contains(c, cookieName) || !strings.Contains(c, "_zammad_session=z") {
 			t.Errorf("Cookie = %q", c)

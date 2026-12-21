@@ -352,7 +352,9 @@ func (d *door) proxy() http.Handler {
 			if err != nil {
 				log.Printf("upstream token: %v", err)
 			}
-			h.Set("Authorization", "Bearer "+tok)
+			// Not Authorization: the application reads that header as a sign-in of its own and
+			// answers 401 to a person who has no application session yet.
+			h.Set("X-Serverless-Authorization", "Bearer "+tok)
 		},
 		ModifyResponse: func(resp *http.Response) error {
 			req := resp.Request
