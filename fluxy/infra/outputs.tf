@@ -24,3 +24,8 @@ output "door_url" {
   description = "Public address of the door."
   value       = var.door_image == "" ? null : google_cloud_run_v2_service.door[0].uri
 }
+
+output "door_dns_records" {
+  description = "DNS records the company host name of the door needs. Empty until door_domain is set."
+  value       = var.door_image == "" || var.door_domain == "" ? [] : google_cloud_run_domain_mapping.door[0].status[0].resource_records
+}

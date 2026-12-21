@@ -104,6 +104,12 @@ variable "door_image" {
   default     = ""
 }
 
+variable "door_domain" {
+  description = "Company host name of the door, for example support.example.com. Empty: the door answers only at its Cloud Run address. The host needs a CNAME record to ghs.googlehosted.com; the DNS zone stays outside this configuration."
+  type        = string
+  default     = ""
+}
+
 variable "firebase_project_id" {
   description = "Firebase project that signs people in with Google."
   type        = string
