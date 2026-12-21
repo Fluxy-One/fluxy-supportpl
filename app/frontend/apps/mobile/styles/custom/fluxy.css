@@ -75,7 +75,7 @@
 }
 
 /* The submit button ("Save", "Create") is the do-it action: green with white text, not Zammad's yellow. */
-.bg-yellow.text-black,
+button.bg-yellow.text-black,
 [data-variant='submit'] [class*='formkit-variant-submit:bg-yellow'],
 [data-variant='submit'][class*='formkit-variant-submit:bg-yellow'] {
   background-color: #16a34a; /* dpp-action */
@@ -190,4 +190,10 @@ a[class~='text-yellow'] {
 /* Bottom sheets and dialogs dim the page in navy, not Zammad's grey. */
 div.window.fixed {
   background: rgba(10, 37, 64, 0.67); /* dpp-ink-1 at 67 % */
+}
+
+/* Avatars on a coloured fill keep ink initials (after the inversion "black" would be the light ground). */
+span.bg-yellow.text-black,
+div.bg-yellow.text-black {
+  --color-black: #0a2540; /* dpp-ink-1 */
 }
