@@ -1,0 +1,24 @@
+/* eslint-disable zammad/zammad-copyright -- Fluxy file, Fluxy header (fluxy/AGENTS.md §4) */
+// Copyright (C) 2026 SIA Fluxy One
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// Fluxy live refresh: both apps start the layer from their root component (see useFluxyLiveRefresh.ts).
+export const addonWeaveRules = [
+  {
+    target: 'apps/desktop/AppDesktop.vue',
+    scriptSetup: [
+      "import { useFluxyLiveRefresh as __fluxyLiveRefresh } from '#shared/addons/fluxy-live/useFluxyLiveRefresh.ts'",
+      "import { closeDialog as __fluxyCloseDialog } from '#desktop/components/CommonDialog/useDialog.ts'",
+      "__fluxyLiveRefresh(() => { __fluxyCloseDialog('connection-lost', true) })",
+    ].join('\n'),
+  },
+  {
+    target: 'apps/mobile/AppMobile.vue',
+    scriptSetup: [
+      "import { useFluxyLiveRefresh as __fluxyLiveRefresh } from '#shared/addons/fluxy-live/useFluxyLiveRefresh.ts'",
+      "import { useNotifications as __fluxyNotifications } from '#shared/components/CommonNotifications/index.ts'",
+      "const __fluxyNotify = __fluxyNotifications()",
+      "__fluxyLiveRefresh(() => { __fluxyNotify.removeNotification('connection-lost') })",
+    ].join('\n'),
+  },
+]
