@@ -165,3 +165,8 @@ a[href$='/personal-setting/two-factor-auth'],
 a[href$='/personal-setting/linked-accounts'] {
   display: none;
 }
+
+/* The floating toolbar sets its own 12px radius inline; the system has one radius. */
+[class~='[--toolbar-radius:0.75rem]'] {
+  --toolbar-radius: 6px; /* r */
+}

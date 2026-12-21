@@ -30,7 +30,7 @@
   --color-gray-600: #fffefb; /* surface-card */
   --color-gray-700: #fffefb; /* surface-card */
   --color-gray-highlight: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
-  --color-gray-light: rgba(0, 38, 45, 0.5); /* bg-ink-a5 */
+  --color-gray-light: rgba(251, 250, 246, 0.94); /* bg-paper-a94: the bottom bars over the page */
 
   --color-blue: #00262d; /* teal */
   --color-blue-dark: #0a3b45; /* teal-700 */
@@ -49,7 +49,7 @@
   --color-green-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
 
   --color-orange: #fbb43c; /* amber */
-  --color-pink: #b4462b; /* text-danger */
+  --color-pink: #abea14; /* lime: Zammad's pink marks the overviews tile */
   --color-pink-bright: #b4462b; /* text-danger */
 }
 
@@ -70,14 +70,16 @@
 .bg-blue,
 .bg-blue.text-white,
 .bg-blue .text-white,
-[class*='formkit-variant-primary:bg-blue'][data-variant='primary'] {
+[data-variant='primary'] [class*='formkit-variant-primary:bg-blue'],
+[data-variant='primary'][class*='formkit-variant-primary:bg-blue'] {
   color: #fbfaf6; /* paper */
 }
 
 /* Text set "black" on amber would be paper: on amber it is ink. */
 .bg-yellow.text-black,
 .bg-yellow .text-black,
-[class*='formkit-variant-submit:bg-yellow'][data-variant='submit'] {
+[data-variant='submit'] [class*='formkit-variant-submit:bg-yellow'],
+[data-variant='submit'][class*='formkit-variant-submit:bg-yellow'] {
   color: #00262d; /* ink */
 }
 
