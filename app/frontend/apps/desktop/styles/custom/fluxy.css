@@ -150,7 +150,7 @@
 
 /* The active item: green label on the palest green (dpp-sb-active-*). */
 #primary-sidebar .bg-blue-800 {
-  --color-white: #16a34a; /* dpp-sb-active-text */
+  --color-white: #166534; /* dpp-action-deep: green text on a green tint (the action green holds 3.4:1) */
   background-color: #f0fdf4; /* dpp-sb-active-bg */
 }
 
@@ -251,5 +251,43 @@ aside a[class~='bg-blue-800!'],
 aside a[class~='bg-blue-800'] {
   --color-blue-800: #f0fdf4; /* dpp-sb-active-bg */
   --color-blue-900: #f0fdf4; /* dpp-sb-active-bg */
-  --color-white: #16a34a; /* dpp-sb-active-text */
+  --color-white: #166534; /* dpp-action-deep: green text on a green tint (the action green holds 3.4:1) */
+}
+
+/* Contrast. The action green holds 3.4:1 on white: green text is set in dpp-action-deep, a fill
+   that carries white text in dpp-action-hover. Ink-4 is below 4.5:1: text takes ink-3. */
+:root {
+  --color-blue-800: #166534; /* dpp-action-deep */
+  --color-blue-850: #14532d; /* dpp-action-deepest */
+  --color-blue-875: #14532d; /* dpp-action-deepest */
+  --color-blue-500: #dcfce7; /* dpp-action-tint: count badges */
+  --color-neutral-500: #697386; /* dpp-ink-3 */
+}
+
+#primary-sidebar {
+  --color-neutral-500: #697386; /* dpp-ink-3 */
+}
+
+/* Badges on a coloured fill inside the sidebar keep white text. */
+#primary-sidebar [class*='bg-pink-'],
+#primary-sidebar [class*='bg-red-'] {
+  --color-white: #ffffff; /* dpp-text-inverse */
+}
+
+button.bg-yellow-300.text-black {
+  background-color: #15803d; /* dpp-action-hover: white text at 5:1 */
+}
+
+button.bg-yellow-300.text-black:hover:not(:disabled) {
+  background-color: #166534; /* dpp-action-deep */
+}
+
+/* Hover: one shade, no outline ring. Zammad outlines a hovered button in its bright blue and fills
+   neutral buttons with it; here the hover fill is the flat bg-4 wash. */
+:root {
+  --color-blue-600: #eef1f4; /* dpp-bg-4 */
+}
+
+button[class*='hover:outline-blue-600']:hover {
+  outline: none;
 }

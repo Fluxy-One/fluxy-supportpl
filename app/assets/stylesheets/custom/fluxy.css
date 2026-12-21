@@ -335,3 +335,70 @@ svg > use[href$='#icon-web'],
   background: #f0fdf4; /* dpp-sb-active-bg */
   color: #16a34a; /* dpp-sb-active-text */
 }
+
+/* Contrast. The action green holds 3.4:1 on white: green text is set in dpp-action-deep, a fill that
+   carries white text in dpp-action-hover. Ink-4 and ink-5 are below 4.5:1: text takes ink-3. */
+:root,
+[data-theme='dark'] {
+  --text-link: #166534; /* dpp-action-deep */
+  --text-active: #166534; /* dpp-action-deep */
+  --menu-text-active: #166534; /* dpp-action-deep */
+  --text-button-primary: #166534; /* dpp-action-deep */
+  --button-active: #15803d; /* dpp-action-hover */
+  --button-primary-background: #15803d; /* dpp-action-hover */
+  --button-primary-background-active: #166534; /* dpp-action-deep */
+  --button-action-color: #697386; /* dpp-ink-3 */
+  --interactive-muted: #697386; /* dpp-ink-3 */
+  --text-muted-alt: #697386; /* dpp-ink-3 */
+  --highlight: #166534; /* dpp-action-deep */
+}
+
+.btn--success,
+.btn--primary {
+  background: #15803d; /* dpp-action-hover */
+}
+
+.btn--success:hover,
+.btn--primary:hover {
+  background: #166534; /* dpp-action-deep */
+}
+
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:hover,
+.nav-pills > li.active > a:focus,
+.nav-tab.is-active,
+.nav-tab.is-active .nav-tab-name {
+  background: #f0fdf4; /* dpp-sb-active-bg */
+  color: #166534; /* dpp-action-deep */
+}
+
+.activity-counter.js-notificationsCounter {
+  background: #b91c1c; /* dpp-crit-hover: white text at 6:1 */
+  color: #ffffff;
+}
+
+body small,
+.page-header small,
+.section-detail {
+  color: #697386; /* dpp-ink-3 */
+}
+
+/* Radius: fields and tabs 6px, cards 12px. */
+#global-search,
+.search input,
+input.js-search,
+input.js-searchField,
+.tabs,
+.tab {
+  border-radius: 6px; /* dpp-r-md */
+}
+
+.stat-widget,
+.section-inner,
+.stats-row {
+  border-radius: 12px; /* dpp-r-xl */
+}
+
+.small.loading.icon {
+  background-color: #16a34a; /* dpp-action */
+}
