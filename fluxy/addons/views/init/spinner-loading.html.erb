@@ -11,9 +11,16 @@
     if (root.style.colorScheme && root.style.colorScheme !== 'light') root.style.colorScheme = 'light'
   }
   keepLight()
-  // The page layouts name Zammad's near-black for the phone's status bar; the platform is light.
+  // The page layouts and the mobile app's entry point set Zammad's near-black for the phone's status
+  // bar; the platform is light, so the colour is held at paper.
   var themeColor = document.querySelector('meta[name="theme-color"]')
-  if (themeColor) themeColor.setAttribute('content', '#fbfaf6')
+  if (themeColor) {
+    var keepPaper = function () {
+      if (themeColor.getAttribute('content') !== '#fbfaf6') themeColor.setAttribute('content', '#fbfaf6')
+    }
+    keepPaper()
+    new MutationObserver(keepPaper).observe(themeColor, { attributes: true, attributeFilter: ['content'] })
+  }
   new MutationObserver(keepLight).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style'] })
 })()
 <% end -%>
