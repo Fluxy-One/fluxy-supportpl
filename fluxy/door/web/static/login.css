@@ -2,14 +2,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /* The sign-in page of Fluxy Support: the layout and styles of the Fluxy Docs sign-in page, kept identical. Fonts are self-hosted (SIL OFL 1.1). */
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/fraunces-roman.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02BC,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201E,U+2026,U+20AC,U+2122,U+2192}
-@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/fraunces-roman-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0148,U+014A-0151,U+0154-017E,U+0218-021B,U+1E00-1EFF}
-@font-face{font-family:"Lato";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lato-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2190-2193}
-@font-face{font-family:"Lato";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lato-ext-400.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
-@font-face{font-family:"Lato";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lato-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193}
-@font-face{font-family:"Lato";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lato-ext-700.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
-@font-face{font-family:"Lato";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/lato-900.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
-@font-face{font-family:"Lato";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/lato-ext-900.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/fraunces-roman.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02BC,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201E,U+2026,U+20AC,U+2122,U+2192}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/fraunces-roman-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0148,U+014A-0151,U+0154-017E,U+0218-021B,U+1E00-1EFF}
+@font-face{font-family:"Lato";font-style:normal;font-weight:400;font-display:block;src:url(fonts/lato-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2190-2193}
+@font-face{font-family:"Lato";font-style:normal;font-weight:400;font-display:block;src:url(fonts/lato-ext-400.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Lato";font-style:normal;font-weight:700;font-display:block;src:url(fonts/lato-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193}
+@font-face{font-family:"Lato";font-style:normal;font-weight:700;font-display:block;src:url(fonts/lato-ext-700.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Lato";font-style:normal;font-weight:900;font-display:block;src:url(fonts/lato-900.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:"Lato";font-style:normal;font-weight:900;font-display:block;src:url(fonts/lato-ext-900.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
 
 :root{
   --teal:#00262d; --teal2:#073b40; --lime:#abea14; --paper:#fbfaf6; --paper2:#f5f3eb;
