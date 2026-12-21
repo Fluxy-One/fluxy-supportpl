@@ -74,8 +74,10 @@
 [data-variant='primary'][class*='formkit-variant-primary:bg-blue'],
 [data-variant='secondary'] [class*='formkit-variant-secondary:bg-blue'],
 [data-variant='secondary'][class*='formkit-variant-secondary:bg-blue'] {
-  /* The button sets !text-white; on teal the text must be paper. */
-  color: #fbfaf6 !important; /* paper */
+  /* Some buttons set !text-white, an important rule inside Tailwind's layer that no unlayered rule
+     can beat: inside a teal fill "white" itself is turned back to paper. */
+  --color-white: #fbfaf6; /* paper */
+  color: #fbfaf6; /* paper */
 }
 
 /* Text set "black" on amber would be paper: on amber it is ink. */
