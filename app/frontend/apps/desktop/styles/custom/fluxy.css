@@ -1,151 +1,169 @@
 /* Copyright (C) 2026 SIA Fluxy One */
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/* Fluxy skin for the desktop app: Fluxy Design System (Website) tokens, light theme only.
-   Every colour below is a token of the design system; the token name is in the comment. */
-
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2026; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman-ext.woff2') format('woff2'); unicode-range: U+0100-017E, U+0218-021B, U+1E00-1EFF; }
+/* Fluxy skin for the desktop app: DPP by Fluxy Design System (the platform interface), light theme
+   only. Every colour below is a token of that system; the token name is in the comment. The platform
+   uses the system UI fonts: nothing is downloaded, so no face is swapped after the first frame. */
 
 :root {
-  --font-sans: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: Fraunces, Georgia, 'Times New Roman', serif;
-  /* The design system has no web monospace: technical values are set in Lato, whose digits are tabular. */
-  --font-mono: Lato, ui-monospace, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', 'Noto Sans', system-ui, sans-serif; /* dpp-font-sans, v1.76 */
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Roboto Mono', 'Liberation Mono', 'Noto Sans Mono', monospace; /* dpp-font-mono, v1.76 */
 
-  /* One radius on cards, buttons, inputs and tiles; pill only for chips, avatars and dots. */
-  --radius-xs: 4px; /* r-sm */
-  --radius-sm: 4px; /* r-sm */
-  --radius-md: 6px; /* r */
-  --radius-lg: 6px; /* r */
-  --radius-xl: 6px; /* r */
-  --radius-2xl: 6px; /* r */
-  --radius-3xl: 6px; /* r */
+  --radius-xs: 4px; /* dpp-r-sm */
+  --radius-sm: 4px; /* dpp-r-sm */
+  --radius-md: 6px; /* dpp-r-md: inputs and buttons */
+  --radius-lg: 6px; /* dpp-r-md */
+  --radius-xl: 12px; /* dpp-r-xl: cards and banners */
+  --radius-2xl: 12px; /* dpp-r-xl */
+  --radius-3xl: 12px; /* dpp-r-xl */
 
-  --shadow-xs: 0 1px 2px rgba(0, 38, 45, 0.1); /* shadow-button */
-  --shadow-sm: 0 1px 2px rgba(0, 38, 45, 0.05), 0 4px 16px rgba(0, 38, 45, 0.06); /* shadow-card */
-  --shadow: 0 1px 2px rgba(0, 38, 45, 0.05), 0 4px 16px rgba(0, 38, 45, 0.06); /* shadow-card */
-  --shadow-md: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
-  --shadow-lg: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
-  --shadow-xl: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
+  --shadow-xs: 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-1 */
+  --shadow-sm: 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-1 */
+  --shadow: 0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
+  --shadow-md: 0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
+  --shadow-lg: 0 4px 12px rgba(10, 37, 64, 0.06), 0 2px 4px rgba(10, 37, 64, 0.04); /* dpp-sh-3 */
+  --shadow-xl: 0 18px 40px -12px rgba(10, 37, 64, 0.18), 0 4px 8px -4px rgba(10, 37, 64, 0.06); /* dpp-sh-pop */
 
-  --color-black: #00262d; /* ink */
-  --color-white: #fffefb; /* surface-card */
-  --color-alpha-800: rgba(0, 38, 45, 0.1); /* bg-ink-a1 */
-  --color-alpha-900: rgba(0, 38, 45, 0.72); /* bg-ink-a72 */
+  --color-black: #0a2540; /* dpp-ink-1 */
+  --color-white: #ffffff; /* dpp-bg-1 */
+  --color-alpha-800: rgba(10, 37, 64, 0.1); /* dpp-ink-1 at 10 % */
+  --color-alpha-900: rgba(10, 37, 64, 0.67); /* dpp-ink-1 at 67 %, the dialog backdrop */
 
-  /* Primary: Zammad's blue becomes teal ink, which speaks on light; tints are paper and lime washes. */
-  --color-blue-50: #fbfaf6; /* paper */
-  --color-blue-75: #f5f3eb; /* paper-2 */
-  --color-blue-100: #f5f3eb; /* paper-2 */
-  --color-blue-200: #f5f3eb; /* paper-2 */
-  --color-blue-300: #e7e3d8; /* hair */
-  --color-blue-350: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
-  --color-blue-400: #d8d3c4; /* hair-strong */
-  --color-blue-500: #d8d3c4; /* hair-strong */
-  --color-blue-550: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
-  --color-blue-600: #7a8c90; /* ink-50 */
-  --color-blue-700: #123e47; /* teal-600 */
-  --color-blue-800: #00262d; /* teal */
-  --color-blue-850: #0a3b45; /* teal-700 */
-  --color-blue-875: #00262d; /* teal */
-  --color-blue-900: #00262d; /* teal */
-  --color-blue-950: #00262d; /* teal */
+  /* Zammad's blue is its action colour: here it is the platform's action green. */
+  --color-blue-50: #f6f8fa; /* dpp-bg-3 */
+  --color-blue-75: #fafbfc; /* dpp-bg-2 */
+  --color-blue-100: #f0fdf4; /* dpp-action-tint-soft */
+  --color-blue-200: #fafbfc; /* dpp-bg-2 */
+  --color-blue-300: #e3e8ee; /* dpp-line */
+  --color-blue-350: #f0fdf4; /* dpp-action-tint-soft */
+  --color-blue-400: #d5dce4; /* dpp-border-strong */
+  --color-blue-500: #d5dce4; /* dpp-border-strong */
+  --color-blue-550: #bbf7d0; /* dpp-action-200 */
+  --color-blue-600: #22c55e; /* dpp-action-500 */
+  --color-blue-700: #16a34a; /* dpp-action */
+  --color-blue-800: #16a34a; /* dpp-action */
+  --color-blue-850: #15803d; /* dpp-action-hover */
+  --color-blue-875: #15803d; /* dpp-action-hover */
+  --color-blue-900: #166534; /* dpp-action-deep */
+  --color-blue-950: #14532d; /* dpp-action-deepest */
 
-  /* Paper and hairlines. */
-  --color-neutral-50: #fbfaf6; /* paper */
-  --color-neutral-75: #f5f3eb; /* paper-2 */
-  --color-neutral-100: #e7e3d8; /* hair */
-  --color-neutral-200: #e7e3d8; /* hair */
-  --color-neutral-300: #d8d3c4; /* hair-strong */
-  --color-neutral-400: #d8d3c4; /* hair-strong */
-  --color-neutral-500: #7a8c90; /* ink-50 */
-  --color-neutral-700: #a9b6b8; /* ink-30 */
-  --color-neutral-800: #37545a; /* text-secondary */
-  --color-neutral-950: #00262d; /* teal */
+  --color-neutral-50: #fafbfc; /* dpp-bg-2 */
+  --color-neutral-75: #f6f8fa; /* dpp-bg-3 */
+  --color-neutral-100: #e3e8ee; /* dpp-line */
+  --color-neutral-200: #e3e8ee; /* dpp-line */
+  --color-neutral-300: #d5dce4; /* dpp-border-strong */
+  --color-neutral-400: #d5dce4; /* dpp-border-strong */
+  --color-neutral-500: #8898aa; /* dpp-ink-4 */
+  --color-neutral-700: #c7d2de; /* dpp-ink-5 */
+  --color-neutral-800: #425466; /* dpp-ink-2 */
+  --color-neutral-950: #0a2540; /* dpp-ink-1; the sidebar ground is set apart below */
 
-  /* Dark surfaces (the navigation bar): the teal family. */
-  --color-gray-100: #37545a; /* text-secondary */
-  --color-gray-200: #1f4249; /* ink-70 */
-  --color-gray-300: #123e47; /* teal-600 */
-  --color-gray-400: #123e47; /* teal-600 */
-  --color-gray-500: #0a3b45; /* teal-700 */
-  --color-gray-600: #073b40; /* teal2 */
-  --color-gray-700: #073b40; /* teal2 */
-  --color-gray-800: #00262d; /* teal */
-  --color-gray-900: #00262d; /* teal */
+  --color-gray-100: #425466; /* dpp-ink-2 */
+  --color-gray-200: #425466; /* dpp-ink-2 */
+  --color-gray-300: #425466; /* dpp-ink-2 */
+  --color-gray-400: #425466; /* dpp-ink-2 */
+  --color-gray-500: #0a2540; /* dpp-ink-1 */
+  --color-gray-600: #0a2540; /* dpp-ink-1 */
+  --color-gray-700: #0a2540; /* dpp-ink-1 */
+  --color-gray-800: #0a2540; /* dpp-ink-1 */
+  --color-gray-900: #0a2540; /* dpp-ink-1 */
 
-  --color-stone-200: #a9b6b8; /* ink-30 */
-  --color-stone-400: #7a8c90; /* ink-50 */
-  --color-stone-500: #556d72; /* text-caption */
-  --color-stone-700: #37545a; /* text-secondary */
+  --color-stone-200: #c7d2de; /* dpp-ink-5 */
+  --color-stone-400: #697386; /* dpp-ink-3 */
+  --color-stone-500: #425466; /* dpp-ink-2 */
+  --color-stone-700: #0a2540; /* dpp-ink-1 */
 
-  --color-normal: #1f4249; /* text-body */
-  --color-muted: #556d72; /* text-caption */
-  --color-contrast: #00262d; /* text-heading */
+  --color-normal: #425466; /* dpp-ink-2: body copy */
+  --color-muted: #697386; /* dpp-ink-3: labels and captions */
+  --color-contrast: #0a2540; /* dpp-ink-1: headings */
 
-  /* Positive. */
-  --color-green-100: #f5f3eb; /* paper-2 */
-  --color-green-200: #e7e3d8; /* hair */
-  --color-green-250: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
-  --color-green-300: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
-  --color-green-350: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
-  --color-green-400: #166534; /* text-positive */
-  --color-green-500: #166534; /* text-positive */
-  --color-green-700: #166534; /* text-positive */
-  --color-green-900: #166534; /* text-positive */
+  --color-green-100: #f0fdf4; /* dpp-action-tint-soft */
+  --color-green-200: #bbf7d0; /* dpp-action-200 */
+  --color-green-250: #dcfce7; /* dpp-action-tint */
+  --color-green-300: #bbf7d0; /* dpp-action-200 */
+  --color-green-350: #dcfce7; /* dpp-action-tint */
+  --color-green-400: #16a34a; /* dpp-action */
+  --color-green-500: #16a34a; /* dpp-action */
+  --color-green-700: #166534; /* dpp-action-deep */
+  --color-green-900: #14532d; /* dpp-action-deepest */
 
-  /* Attention: the amber family. */
-  --color-yellow-50: #fdebc9; /* amber-soft */
-  --color-yellow-100: #fdebc9; /* amber-soft */
-  --color-yellow-150: #fbb43c; /* amber */
-  --color-yellow-200: #fdebc9; /* amber-soft */
-  --color-yellow-300: #fbb43c; /* amber */
-  --color-yellow-500: #fbb43c; /* amber */
-  --color-yellow-600: #fbb43c; /* amber */
-  --color-yellow-700: #fbb43c; /* amber */
-  --color-yellow-750: #6b4a08; /* amber-ink */
-  --color-yellow-800: #6b4a08; /* amber-ink */
-  --color-yellow-900: #6b4a08; /* amber-ink */
+  /* Attention: work to do (new, pending, drafts). */
+  --color-yellow-50: #fffbeb; /* dpp-attn-tint-soft */
+  --color-yellow-100: #fffbeb; /* dpp-attn-tint-soft */
+  --color-yellow-150: #fcd34d; /* dpp-attn-border */
+  --color-yellow-200: #fef3c7; /* dpp-attn-tint */
+  --color-yellow-300: #f59e0b; /* dpp-attn */
+  --color-yellow-500: #f59e0b; /* dpp-attn */
+  --color-yellow-600: #d97706; /* dpp-attn-hover */
+  --color-yellow-700: #d97706; /* dpp-attn-hover */
+  --color-yellow-750: #92400e; /* dpp-attn-deep */
+  --color-yellow-800: #92400e; /* dpp-attn-deep */
+  --color-yellow-900: #92400e; /* dpp-attn-deep */
 
-  /* Danger: one red. */
-  --color-red-50: #fdebc9; /* amber-soft */
-  --color-red-300: #b4462b; /* text-danger */
-  --color-red-400: #b4462b; /* text-danger */
-  --color-red-500: #b4462b; /* text-danger */
-  --color-red-600: #b4462b; /* text-danger */
-  --color-red-900: #b4462b; /* text-danger */
+  /* Critical: irreversible, blocking or failed. */
+  --color-red-50: #fef2f2; /* dpp-crit-tint-soft */
+  --color-red-300: #df1b41; /* dpp-crit */
+  --color-red-400: #df1b41; /* dpp-crit */
+  --color-red-500: #df1b41; /* dpp-crit */
+  --color-red-600: #b91c1c; /* dpp-crit-hover */
+  --color-red-900: #7f1d1d; /* dpp-crit-deep */
 
-  /* Zammad's pink and purple have no place in the design system: badges take danger, highlights lime. */
-  --color-pink-100: #fdebc9; /* amber-soft */
-  --color-pink-150: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
-  --color-pink-200: #abea14; /* lime */
-  --color-pink-300: #b4462b; /* text-danger */
-  --color-pink-500: #b4462b; /* text-danger */
-  --color-pink-700: #b4462b; /* text-danger */
-  --color-purple-100: #e7eefb; /* bg-info-tint */
-  --color-purple-200: #1e3a8a; /* text-info */
-  --color-purple-250: #1e3a8a; /* text-info */
-  --color-purple-700: #1e3a8a; /* text-info */
+  /* Zammad's pink and purple: highlights take the attention tint, the rest is info blue. */
+  --color-pink-100: #fee2e2; /* dpp-crit-tint */
+  --color-pink-150: #fef3c7; /* dpp-attn-tint */
+  --color-pink-200: #3f73da; /* dpp-info */
+  --color-pink-300: #df1b41; /* dpp-crit */
+  --color-pink-500: #df1b41; /* dpp-crit */
+  --color-pink-700: #991b1b; /* dpp-crit-text */
+  --color-purple-100: #e7eefb; /* dpp-info-tint */
+  --color-purple-200: #3f73da; /* dpp-info */
+  --color-purple-250: #3f73da; /* dpp-info */
+  --color-purple-700: #1e3a8a; /* dpp-info-deep */
+
+  --default-transition-duration: 150ms; /* colour transitions on hover */
+  --default-transition-timing-function: ease;
 }
 
 /* The page layout sets the font on body and html in an inline style; :root raises specificity above it. */
 :root,
 :root body {
   font-family: var(--font-sans);
-  background-color: #fbfaf6; /* paper */
+  font-size: 14px; /* dpp-p: the dashboard runs at 14px */
+  background-color: #f6f8fa; /* dpp-bg-3 */
+  color: #425466; /* dpp-ink-2 */
+}
+
+/* The navigation sidebar: light and bordered (dpp-sb-*). Zammad draws it dark and sets its text
+   "white"; inside it the colours are renamed, so the same classes draw the platform sidebar. */
+#primary-sidebar {
+  --color-neutral-950: #ffffff; /* dpp-sb-bg */
+  --color-white: #425466; /* dpp-sb-item */
+  --color-gray-300: #697386; /* dpp-ink-3 */
+  --color-gray-700: #eef1f4; /* dpp-bg-4 */
+  --color-neutral-400: #697386; /* dpp-ink-3 */
+  --color-neutral-500: #8898aa; /* dpp-ink-4 */
+  --color-stone-200: #697386; /* dpp-ink-3 */
+  --color-blue-600: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  --color-blue-900: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  border-inline-end: 1px solid #e3e8ee; /* dpp-sb-border */
+}
+
+/* The active item: green label on the palest green (dpp-sb-active-*). */
+#primary-sidebar .bg-blue-800 {
+  --color-white: #16a34a; /* dpp-sb-active-text */
+  background-color: #f0fdf4; /* dpp-sb-active-bg */
+}
+
+#primary-sidebar input {
+  background-color: #f6f8fa; /* dpp-bg-3 */
+  color: #0a2540; /* dpp-ink-1 */
 }
 
 h1 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-size: 24px; /* dpp-h1 */
+  line-height: 32px;
+  font-weight: 600;
+  color: #0a2540; /* dpp-ink-1 */
 }
 
 /* The app draws Zammad's bird from an icon sprite; the Fluxy mark replaces it without touching the sprite. */
@@ -177,42 +195,30 @@ a[href*='zammad.com'] {
   display: none;
 }
 
-/* Motion and interaction of the design system: ease, 120 / 180 / 320 ms, one hover language. */
-:root {
-  --default-transition-duration: 180ms; /* dur */
-  --default-transition-timing-function: cubic-bezier(0.2, 0.6, 0.2, 1); /* ease */
-}
-
-/* The submit button ("Create", "Update") is the page's one brand action: lime with teal ink.
-   Amber stays for attention (new and pending cases). */
+/* The do-it button ("Create", "Update"): action green with white text; hover is one shade darker. */
 button.bg-yellow-300.text-black {
-  background-color: #abea14; /* lime */
-  color: #00262d; /* ink */
+  background-color: #16a34a; /* dpp-action */
+  color: #ffffff; /* dpp-primary-foreground */
 }
 
-/* Every button rises by lift and takes one shadow; Zammad's hover outline and press-shrink give way. */
-button[class*='focus:active:scale-[95%]'] {
-  transition:
-    transform 180ms cubic-bezier(0.2, 0.6, 0.2, 1),
-    box-shadow 180ms cubic-bezier(0.2, 0.6, 0.2, 1),
-    background-color 120ms cubic-bezier(0.2, 0.6, 0.2, 1),
-    color 120ms cubic-bezier(0.2, 0.6, 0.2, 1);
+button.bg-yellow-300.text-black:hover:not(:disabled) {
+  background-color: #15803d; /* dpp-action-hover */
 }
 
-button[class*='focus:active:scale-[95%]']:hover:not(:disabled) {
-  outline: none;
-  transform: translateY(-2px); /* lift */
-  box-shadow: 0 6px 18px rgba(0, 38, 45, 0.16); /* shadow-button-hover */
+/* Hover is a colour change only: no lift, no glow, nothing scales. */
+button[class*='focus:active:scale-[95%]']:active {
+  transform: none;
 }
 
-button[class*='focus:active:scale-[95%]']:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 38, 45, 0.1); /* shadow-button */
+/* Focus is blue, the one colour that means "you are interacting" (dpp-border-focus). */
+:focus-visible {
+  outline-color: #3f73da !important;
 }
 
-button[class*='focus:active:scale-[95%]']:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(79, 154, 168, 0.45); /* ring */
+input:focus,
+textarea:focus,
+[contenteditable='true']:focus {
+  border-color: #3f73da; /* dpp-border-focus */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -223,22 +229,18 @@ button[class*='focus:active:scale-[95%]']:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  button[class*='focus:active:scale-[95%]']:hover:not(:disabled) {
-    transform: none;
-  }
 }
 
-/* Internal notes: a solid amber frame, not Zammad's stripes. */
+/* Internal notes: a solid honey frame (dpp-attn-border on dpp-attn-tint-soft), not Zammad's stripes. */
 .bg-stripes {
-  outline-color: #fbb43c;
+  outline-color: #fcd34d;
 }
 .bg-stripes::before {
   background-image: none;
-  background-color: #fdebc9;
+  background-color: #fffbeb;
 }
 
 /* A changed field is marked by a solid amber bar, not stripes. */
 .form-group.form-group-mark-dirty > .formkit-outer[data-dirty] > .formkit-block > .formkit-wrapper > .formkit-inner::before {
-  background: #fbb43c;
+  background: #f59e0b; /* dpp-attn */
 }

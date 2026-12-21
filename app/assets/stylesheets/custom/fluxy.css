@@ -1,137 +1,132 @@
 /* Copyright (C) 2026 SIA Fluxy One */
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/* Fluxy skin for the old interface (agents and administration): Fluxy Design System (Website) tokens,
-   light theme only. The old interface reads its colours from these custom properties; the dark theme
-   gets the same light values, so a saved dark preference still shows light. */
-
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2026; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman-ext.woff2') format('woff2'); unicode-range: U+0100-017E, U+0218-021B, U+1E00-1EFF; }
+/* Fluxy skin for the old interface (agents and administration): DPP by Fluxy Design System (the
+   platform interface), light theme only. The old interface reads its colours from these custom
+   properties; the dark theme gets the same light values, so a saved dark preference still shows light.
+   The platform uses the system UI fonts: nothing is downloaded. */
 
 :root,
 [data-theme='dark'] {
   color-scheme: light;
-  --button-action-color: #7a8c90; /* ink-50 */
-  --button-background: #fffefb; /* surface-card */
-  --button-background-active: #f5f3eb; /* paper-2 */
-  --button-active: #00262d; /* teal */
-  --button-active-active: #0a3b45; /* teal-700 */
-  --button-primary-text: #fbfaf6; /* paper */
-  --button-primary-background: #00262d; /* teal */
-  --button-primary-background-active: #0a3b45; /* teal-700 */
-  --header-primary: #00262d; /* text-heading */
-  --header-secondary: #556d72; /* text-caption */
-  --text-normal: #1f4249; /* text-body */
-  --text-muted: #556d72; /* text-caption */
-  --text-muted-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
-  --text-muted-alt: #7a8c90; /* ink-50 */
-  --text-link: #00262d; /* teal */
-  --text-inverted: #fbfaf6; /* paper */
-  --text-active: #fbfaf6; /* paper */
-  --text-nav: #00262d; /* teal */
-  --text-button-primary: #00262d; /* teal */
-  --text-button-primary-active: #0a3b45; /* teal-700 */
-  --text-button-secondary: #7a8c90; /* ink-50 */
-  --nav-icon: #7a8c90; /* ink-50 */
-  --highlight: #00262d; /* teal */
-  --interactive-primary: #00262d; /* teal */
-  --interactive-muted: #a9b6b8; /* ink-30 */
-  --interactive-muted-active: #a9b6b8; /* ink-30 */
-  --interactive-muted-alt: #d8d3c4; /* hair-strong */
-  --interactive-muted-alt-selected: #37545a; /* text-secondary */
-  --background-primary: #fbfaf6; /* paper */
-  --background-primary-alt: #f5f3eb; /* paper-2 */
-  --background-secondary: #fffefb; /* surface-card */
-  --background-secondary-hover: #f5f3eb; /* paper-2 */
-  --background-tertiary: #00262d; /* teal */
-  --background-quaternary: #073b40; /* teal2 */
-  --background-quaternary-alt: #f5f3eb; /* paper-2 */
-  --background-popover: #fffefb; /* surface-card */
-  --background-active: #00262d; /* teal */
-  --background-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
-  --background-article-meta: #fbfaf6; /* paper */
-  --background-article-customer: #f5f3eb; /* paper-2 */
-  --background-article-customer-meta: #fbfaf6; /* paper */
-  --background-modifier-accent: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
-  --background-modifier-accent-light: rgba(0, 38, 45, 0.03); /* bg-ink-a03 */
-  --background-modifier-accent-dark: rgba(0, 38, 45, 0.2); /* bg-ink-a2 */
-  --background-modifier-lighter: rgba(251, 250, 246, 0.06); /* bg-paper-a06 */
-  --background-modifier-border: rgba(0, 38, 45, 0.1); /* bg-ink-a1 */
-  --background-modifier-hover: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
-  --backdrop-clue-start: rgba(171, 234, 20, 0.11); /* bg-lime-a11 */
-  --backdrop-clue-end: rgba(171, 234, 20, 0.55); /* bg-lime-a55 */
-  --border: #e7e3d8; /* hair */
-  --border-alt: #d8d3c4; /* hair-strong */
-  --border-highlight: #00262d; /* teal */
-  --border-internal: #fbb43c; /* amber */
-  --border-internal-stripe: #fdebc9; /* amber-soft */
-  --border-article-customer: #e7e3d8; /* hair */
-  --border-article-customer-selected: #d8d3c4; /* hair-strong */
-  --shadow-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
-  --supergood-color: #166534; /* text-positive */
-  --good-color: #166534; /* text-positive */
-  --ok-color: #fbb43c; /* amber */
-  --bad-color: #fbb43c; /* amber */
-  --superbad-color: #b4462b; /* text-danger */
-  --ghost-color: #a9b6b8; /* ink-30 */
-  --danger-color: #b4462b; /* text-danger */
-  --pending-color: #37545a; /* text-secondary */
-  --elevation-stroke: 0 1px #e7e3d8; /* hair */
-  --elevation-low: 0 1px 2px rgba(0, 38, 45, 0.05), 0 4px 16px rgba(0, 38, 45, 0.06); /* shadow-card */
-  --elevation-high: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
-  --highlighter-yellow: #fdebc9; /* amber-soft */
-  --highlighter-green: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
-  --highlighter-blue: #e7eefb; /* bg-info-tint */
-  --highlighter-pink: #fdebc9; /* amber-soft */
-  --highlighter-purple: #e7eefb; /* bg-info-tint */
-  --file-icon-background: #fffefb; /* surface-card */
-  --file-icon-color: #d8d3c4; /* hair-strong */
-  --tag-text: #37545a; /* text-secondary */
-  --tag-background: #f5f3eb; /* paper-2 */
-  --fullscreen-background: #00262d; /* teal */
-  --fullscreen-text: rgba(251, 250, 246, 0.68); /* text-on-dark-secondary */
-  --fullscreen-text-link: #fbfaf6; /* paper */
-  --fullscreen-text-muted: rgba(251, 250, 246, 0.56); /* text-on-dark-caption */
-  --menu-text: rgba(251, 250, 246, 0.68); /* text-on-dark-secondary */
-  --menu-text-active: #fbfaf6; /* paper */
-  --menu-text-open: #fbfaf6; /* paper */
-  --menu-text-closed: #fbfaf6; /* paper */
-  --menu-text-escalating: #fbfaf6; /* paper */
-  --menu-background-active: #0a3b45; /* teal-700 */
-  --menu-icon: rgba(251, 250, 246, 0.56); /* text-on-dark-caption */
-  --menu-icon-secondary: rgba(251, 250, 246, 0.56); /* text-on-dark-caption */
-  --menu-icon-secondary-hover-background: #fbfaf6; /* paper */
-  --menu-switch-background: #00262d; /* teal */
-  --menu-switch-pointer: #073b40; /* teal2 */
-  --menu-switch-pointer-active: #fbfaf6; /* paper */
-  --menu-background-primary: #073b40; /* teal2 */
-  --menu-background-primary-hover: rgba(251, 250, 246, 0.06); /* bg-paper-a06 */
-  --menu-background-secondary: #00262d; /* teal */
-  --menu-close-tab-background: #00262d; /* teal */
-  --ai-assist-blue: #00262d; /* teal */
-  --ai-assist-pink: #abea14; /* lime */
-  --table-border: #d8d3c4; /* hair-strong */
-  --table-header-background: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
+  --button-action-color: #8898aa; /* dpp-ink-4 */
+  --button-background: #ffffff; /* dpp-bg-1 */
+  --button-background-active: #f6f8fa; /* dpp-bg-3 */
+  --button-active: #16a34a; /* dpp-action */
+  --button-active-active: #15803d; /* dpp-action-hover */
+  --button-primary-text: #ffffff; /* dpp-primary-foreground */
+  --button-primary-background: #16a34a; /* dpp-action */
+  --button-primary-background-active: #15803d; /* dpp-action-hover */
+  --header-primary: #0a2540; /* dpp-ink-1 */
+  --header-secondary: #697386; /* dpp-ink-3 */
+  --text-normal: #425466; /* dpp-ink-2 */
+  --text-muted: #697386; /* dpp-ink-3 */
+  --text-muted-highlight: #f0fdf4; /* dpp-action-tint-soft */
+  --text-muted-alt: #8898aa; /* dpp-ink-4 */
+  --text-link: #16a34a; /* dpp-action: links */
+  --text-inverted: #ffffff; /* dpp-text-inverse */
+  --text-active: #16a34a; /* dpp-sb-active-text */
+  --text-nav: #425466; /* dpp-sb-item */
+  --text-button-primary: #16a34a; /* dpp-action */
+  --text-button-primary-active: #15803d; /* dpp-action-hover */
+  --text-button-secondary: #697386; /* dpp-ink-3 */
+  --nav-icon: #697386; /* dpp-ink-3 */
+  --highlight: #16a34a; /* dpp-action */
+  --interactive-primary: #16a34a; /* dpp-action */
+  --interactive-muted: #c7d2de; /* dpp-ink-5 */
+  --interactive-muted-active: #c7d2de; /* dpp-ink-5 */
+  --interactive-muted-alt: #d5dce4; /* dpp-border-strong */
+  --interactive-muted-alt-selected: #425466; /* dpp-ink-2 */
+  --background-primary: #f6f8fa; /* dpp-bg-3 */
+  --background-primary-alt: #fafbfc; /* dpp-bg-2 */
+  --background-secondary: #ffffff; /* dpp-bg-1 */
+  --background-secondary-hover: #fafbfc; /* dpp-bg-2 */
+  --background-tertiary: #ffffff; /* dpp-sb-bg */
+  --background-quaternary: #ffffff; /* dpp-sb-bg */
+  --background-quaternary-alt: #fafbfc; /* dpp-bg-2 */
+  --background-popover: #ffffff; /* dpp-bg-1 */
+  --background-active: #16a34a; /* dpp-action */
+  --background-highlight: #f0fdf4; /* dpp-action-tint-soft */
+  --background-article-meta: #fafbfc; /* dpp-bg-2 */
+  --background-article-customer: #ffffff; /* dpp-bg-1 */
+  --background-article-customer-meta: #fafbfc; /* dpp-bg-2 */
+  --background-modifier-accent: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  --background-modifier-accent-light: rgba(0, 0, 0, 0.03);
+  --background-modifier-accent-dark: rgba(10, 37, 64, 0.2);
+  --background-modifier-lighter: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  --background-modifier-border: #e3e8ee; /* dpp-line */
+  --background-modifier-hover: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  --backdrop-clue-start: rgba(22, 163, 74, 0.08); /* dpp-action, faint */
+  --backdrop-clue-end: rgba(22, 163, 74, 0.35); /* dpp-action, faint */
+  --border: #e3e8ee; /* dpp-line */
+  --border-alt: #d5dce4; /* dpp-border-strong */
+  --border-highlight: #3f73da; /* dpp-border-focus */
+  --border-internal: #fcd34d; /* dpp-attn-border */
+  --border-internal-stripe: #fffbeb; /* dpp-attn-tint-soft */
+  --border-article-customer: #e3e8ee; /* dpp-line */
+  --border-article-customer-selected: #d5dce4; /* dpp-border-strong */
+  --shadow-highlight: #f0fdf4; /* dpp-action-tint-soft */
+  --supergood-color: #16a34a; /* dpp-action */
+  --good-color: #16a34a; /* dpp-action */
+  --ok-color: #f59e0b; /* dpp-attn */
+  --bad-color: #f59e0b; /* dpp-attn */
+  --superbad-color: #df1b41; /* dpp-crit */
+  --ghost-color: #c7d2de; /* dpp-ink-5 */
+  --danger-color: #df1b41; /* dpp-crit */
+  --pending-color: #697386; /* dpp-ink-3 */
+  --elevation-stroke: 0 1px #e3e8ee; /* dpp-line */
+  --elevation-low: 0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
+  --elevation-high: 0 4px 12px rgba(10, 37, 64, 0.06), 0 2px 4px rgba(10, 37, 64, 0.04); /* dpp-sh-3 */
+  --highlighter-yellow: #fef3c7; /* dpp-attn-tint */
+  --highlighter-green: #dcfce7; /* dpp-action-tint */
+  --highlighter-blue: #e7eefb; /* dpp-info-tint */
+  --highlighter-pink: #fee2e2; /* dpp-crit-tint */
+  --highlighter-purple: #e7eefb; /* dpp-info-tint */
+  --file-icon-background: #ffffff; /* dpp-bg-1 */
+  --file-icon-color: #d5dce4; /* dpp-border-strong */
+  --tag-text: #425466; /* dpp-ink-2 */
+  --tag-background: #eef1f4; /* dpp-bg-4 */
+  --fullscreen-background: #f6f8fa; /* dpp-bg-3 */
+  --fullscreen-text: #425466; /* dpp-ink-2 */
+  --fullscreen-text-link: #16a34a; /* dpp-action */
+  --fullscreen-text-muted: #697386; /* dpp-ink-3 */
+  --menu-text: #425466; /* dpp-sb-item */
+  --menu-text-active: #16a34a; /* dpp-sb-active-text */
+  --menu-text-open: #425466; /* dpp-sb-item */
+  --menu-text-closed: #425466; /* dpp-sb-item */
+  --menu-text-escalating: #df1b41; /* dpp-crit */
+  --menu-background-active: #f0fdf4; /* dpp-sb-active-bg */
+  --menu-icon: #697386; /* dpp-ink-3 */
+  --menu-icon-secondary: #8898aa; /* dpp-ink-4 */
+  --menu-icon-secondary-hover-background: #eef1f4; /* dpp-bg-4 */
+  --menu-switch-background: #eef1f4; /* dpp-bg-4 */
+  --menu-switch-pointer: #ffffff; /* dpp-bg-1 */
+  --menu-switch-pointer-active: #16a34a; /* dpp-action */
+  --menu-background-primary: #ffffff; /* dpp-sb-bg */
+  --menu-background-primary-hover: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  --menu-background-secondary: #ffffff; /* dpp-sb-bg */
+  --menu-close-tab-background: #eef1f4; /* dpp-bg-4 */
+  --menu-border: 1px solid #e3e8ee; /* dpp-sb-border */
+  --menu-border-secondary: 1px solid #e3e8ee; /* dpp-sb-border */
+  --ai-assist-blue: #3f73da; /* dpp-info */
+  --ai-assist-pink: #16a34a; /* dpp-action */
+  --table-border: #e3e8ee; /* dpp-line */
+  --table-header-background: #fafbfc; /* dpp-bg-2 */
 }
 
 body {
-  font-family: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', 'Noto Sans', system-ui, sans-serif; /* dpp-font-sans */
+  font-size: 14px; /* dpp-p */
 }
 
 h1 {
-  font-family: Fraunces, Georgia, 'Times New Roman', serif;
-  font-weight: 400;
+  font-weight: 600;
+  color: #0a2540; /* dpp-ink-1 */
 }
 
 /* The navigation shows Zammad's bird from an icon sprite; the Fluxy mark replaces it. */
 .icon-logo {
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%226%22%20fill%3D%22%2300262D%22%20stroke%3D%22%23548890%22%20stroke-width%3D%222%22/%3E%3Cg%20fill%3D%22%23ABEA14%22%20transform%3D%22translate%2810.500%205.000%29%20scale%280.11224%29%22%3E%3Cpath%20d%3D%22M98%20146.998L49%20196H0V146.998L49%2098H98V146.998Z%22/%3E%3Cpath%20d%3D%22M97.3241%2049L48.6645%2098H0V49L48.6645%200H97.3241V49Z%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%2300262D%22/%3E%3Cg%20fill%3D%22%23A3E635%22%20transform%3D%22translate%2810.500%205.000%29%20scale%280.11224%29%22%3E%3Cpath%20d%3D%22M98%20146.998L49%20196H0V146.998L49%2098H98V146.998Z%22/%3E%3Cpath%20d%3D%22M97.3241%2049L48.6645%2098H0V49L48.6645%200H97.3241V49Z%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .icon-logo > use {
@@ -147,37 +142,41 @@ a[href='#profile/linked'] {
 
 /* Colours the old interface sets without custom properties. */
 .activity-counter {
-  background: #b4462b; /* text-danger */
-  color: #fbfaf6; /* paper */
+  background: #df1b41; /* dpp-crit */
+  color: #ffffff; /* dpp-text-inverse */
 }
 
 .btn--success,
 .btn--primary {
-  background: #00262d; /* teal */
-  color: #fbfaf6; /* paper */
+  background: #16a34a; /* dpp-action */
+  color: #ffffff; /* dpp-primary-foreground */
 }
 
 .btn--success:hover,
 .btn--primary:hover {
-  background: #0a3b45; /* teal-700 */
+  background: #15803d; /* dpp-action-hover */
 }
 
 .btn--danger {
-  background: #b4462b; /* text-danger */
-  color: #fbfaf6; /* paper */
+  background: #df1b41; /* dpp-crit */
+  color: #ffffff; /* dpp-text-inverse */
+}
+
+.btn--danger:hover {
+  background: #b91c1c; /* dpp-crit-hover */
 }
 
 .user-menu-icon,
 .icon-plus.user-menu-icon {
-  fill: #abea14; /* lime: an accent on the dark navigation */
+  fill: #697386; /* dpp-ink-3 */
 }
 
 small,
 .text-muted {
-  color: #556d72; /* text-caption */
+  color: #697386; /* dpp-ink-3 */
 }
 
-/* One radius on buttons, fields and panels. */
+/* Inputs and buttons 6px, cards and dialogs 12px. */
 .btn,
 .form-control,
 input[type='text'],
@@ -190,10 +189,23 @@ input[type='tel'],
 textarea,
 select,
 .search-holder,
-.modal-content,
-.popover,
 .dropdown-menu {
-  border-radius: 6px; /* r */
+  border-radius: 6px; /* dpp-r-md */
+}
+
+.modal-content,
+.popover {
+  border-radius: 12px; /* dpp-r-xl */
+}
+
+/* The navigation: light and bordered, like the new interface's sidebar. */
+#navigation {
+  border-right: 1px solid #e3e8ee; /* dpp-sb-border */
+}
+
+#navigation .is-active,
+#navigation .active {
+  color: #16a34a; /* dpp-sb-active-text */
 }
 
 /* Links to Zammad's own sites (translation platform, documentation) do not belong on a Fluxy surface. */
@@ -202,22 +214,9 @@ a[href*='zammad.com'] {
   display: none;
 }
 
-/* One hover language: a button rises by lift and takes one shadow; focus shows the ring. */
+/* Hover is a colour change only, 150 ms; focus is a blue border and a soft blue ring. */
 .btn {
-  transition:
-    transform 180ms cubic-bezier(0.2, 0.6, 0.2, 1),
-    box-shadow 180ms cubic-bezier(0.2, 0.6, 0.2, 1),
-    background-color 120ms cubic-bezier(0.2, 0.6, 0.2, 1);
-}
-
-.btn:hover:not(:disabled):not(.is-disabled) {
-  transform: translateY(-2px); /* lift */
-  box-shadow: 0 6px 18px rgba(0, 38, 45, 0.16); /* shadow-button-hover */
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 38, 45, 0.1); /* shadow-button */
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .btn:focus-visible,
@@ -226,7 +225,8 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(79, 154, 168, 0.45); /* ring */
+  border-color: #3f73da; /* dpp-border-focus */
+  box-shadow: 0 0 0 3px rgba(63, 115, 218, 0.2); /* dpp-info, soft ring */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -245,14 +245,14 @@ select:focus-visible {
 
 /* Internal notes: a solid amber frame, not Zammad's stripes. */
 .is-internal .internal-border {
-  background: #fdebc9;
-  box-shadow: inset 0 0 0 1px #fbb43c;
+  background: #fffbeb; /* dpp-attn-tint-soft */
+  box-shadow: inset 0 0 0 1px #fcd34d; /* dpp-attn-border */
   border-radius: 6px;
 }
 
 /* A changed field is marked by a solid amber bar, not stripes. */
 .form-group.is-changed::before {
-  background: #fbb43c;
+  background: #f59e0b; /* dpp-attn */
 }
 
 /* The "web" channel icon is Zammad's bird; a globe takes its place. */
@@ -273,16 +273,16 @@ svg > use[href$='#icon-web'],
 .stat-widget .ok-color,
 .stat-widget .bad-color,
 .stat-widget .superbad-color {
-  fill: #0a3b45;
+  fill: #16a34a; /* dpp-action */
 }
 .total-tickets {
-  fill: #e7e3d8;
-  color: #fbfaf6;
+  fill: #e3e8ee; /* dpp-line */
+  color: #ffffff;
 }
 .stat-bars .stat-bar,
 .stat-bars .stat-bar--outbound {
-  color: #7a8c90;
-  background: #7a8c90;
+  color: #c7d2de; /* dpp-ink-5 */
+  background: #c7d2de;
 }
 .stat-channel-icon.icon-web {
   background-color: var(--text-muted);
@@ -292,32 +292,32 @@ svg > use[href$='#icon-web'],
 .mood-icon.icon-mood-supergood {
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.73.063%2010.032.063.685%200%201.744.063%201.744.063v1.072c0%204.162.125%208.324.187%2012.486%200%20.82.062%201.766.997%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM40.6%2021c0%204.908-4.694%2010-10.5%2010s-10.5-5.092-10.5-10h21Zm-17.16-5.309h-10a1.256%201.256%200%200%201%200-2.51h.626c.375-2.95%202.187-4.394%204.312-4.394%202.125%200%203.938%201.507%204.313%204.394h.75a1.256%201.256%200%200%201%200%202.51Zm24.376-1.255c0%20.69-.563%201.255-1.25%201.255h-10a1.256%201.256%200%200%201%200-2.51h.625c.375-2.95%202.187-4.394%204.312-4.394%202.125%200%203.938%201.507%204.313%204.394h.75c.687%200%201.25.565%201.25%201.255Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.73.063%2010.032.063.685%200%201.744.063%201.744.063v1.072c0%204.162.125%208.324.187%2012.486%200%20.82.062%201.766.997%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM40.6%2021c0%204.908-4.694%2010-10.5%2010s-10.5-5.092-10.5-10h21Zm-17.16-5.309h-10a1.256%201.256%200%200%201%200-2.51h.626c.375-2.95%202.187-4.394%204.312-4.394%202.125%200%203.938%201.507%204.313%204.394h.75a1.256%201.256%200%200%201%200%202.51Zm24.376-1.255c0%20.69-.563%201.255-1.25%201.255h-10a1.256%201.256%200%200%201%200-2.51h.625c.375-2.95%202.187-4.394%204.312-4.394%202.125%200%203.938%201.507%204.313%204.394h.75c.687%200%201.25.565%201.25%201.255Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  background-color: #0a3b45;
+  background-color: #16a34a;
 }
 .mood-icon.icon-mood-good {
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.73.063%2010.032.063.685%200%201.744.063%201.744.063v1.072c0%204.162.125%208.324.187%2012.486%200%20.82.062%201.766.997%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM18.781%2020.336c-2.438%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.437%200%204.375%202.008%204.375%204.394.062%202.385-1.938%204.393-4.375%204.393Zm27.562-4.393c0%202.447-2%204.393-4.375%204.393-2.437%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.375-.063%204.375%201.946%204.375%204.394Zm-8.25%2011.36c.5.44.563%201.256.063%201.758a10.764%2010.764%200%200%201-8%203.515%2010.764%2010.764%200%200%201-8-3.515c-.438-.502-.438-1.318.062-1.758.5-.44%201.313-.44%201.75.063%201.625%201.757%203.75%202.699%206.125%202.699%202.313%200%204.563-1.004%206.125-2.699.563-.502%201.375-.502%201.875-.063Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.73.063%2010.032.063.685%200%201.744.063%201.744.063v1.072c0%204.162.125%208.324.187%2012.486%200%20.82.062%201.766.997%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM18.781%2020.336c-2.438%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.437%200%204.375%202.008%204.375%204.394.062%202.385-1.938%204.393-4.375%204.393Zm27.562-4.393c0%202.447-2%204.393-4.375%204.393-2.437%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.375-.063%204.375%201.946%204.375%204.394Zm-8.25%2011.36c.5.44.563%201.256.063%201.758a10.764%2010.764%200%200%201-8%203.515%2010.764%2010.764%200%200%201-8-3.515c-.438-.502-.438-1.318.062-1.758.5-.44%201.313-.44%201.75.063%201.625%201.757%203.75%202.699%206.125%202.699%202.313%200%204.563-1.004%206.125-2.699.563-.502%201.375-.502%201.875-.063Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  background-color: #0a3b45;
+  background-color: #16a34a;
 }
 .mood-icon.icon-mood-ok {
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.792.063%2010.156.063.686%200%201.807.063%201.807.063v1.072c0%204.162.062%208.324.062%2012.486%200%20.82%200%201.766.935%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM22.718%2018.453c0%202.448-2%204.394-4.375%204.394-2.437%200-4.375-2.009-4.375-4.394%200-2.448%202-4.393%204.375-4.393%202.375-.063%204.375%201.945%204.375%204.393Zm23.125%200c0%202.448-2%204.394-4.375%204.394-2.437%200-4.375-2.009-4.375-4.394%200-2.448%202-4.393%204.375-4.393%202.375-.063%204.375%201.945%204.375%204.393ZM36.77%2032H23.231C22.554%2032%2022%2031.325%2022%2030.5s.554-1.5%201.23-1.5h13.54c.676%200%201.23.675%201.23%201.5s-.554%201.5-1.23%201.5Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.792.063%2010.156.063.686%200%201.807.063%201.807.063v1.072c0%204.162.062%208.324.062%2012.486%200%20.82%200%201.766.935%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM22.718%2018.453c0%202.448-2%204.394-4.375%204.394-2.437%200-4.375-2.009-4.375-4.394%200-2.448%202-4.393%204.375-4.393%202.375-.063%204.375%201.945%204.375%204.393Zm23.125%200c0%202.448-2%204.394-4.375%204.394-2.437%200-4.375-2.009-4.375-4.394%200-2.448%202-4.393%204.375-4.393%202.375-.063%204.375%201.945%204.375%204.393ZM36.77%2032H23.231C22.554%2032%2022%2031.325%2022%2030.5s.554-1.5%201.23-1.5h13.54c.676%200%201.23.675%201.23%201.5s-.554%201.5-1.23%201.5Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  background-color: #0a3b45;
+  background-color: #16a34a;
 }
 .mood-icon.icon-mood-bad {
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.792.063%2010.156.063.686%200%201.807.063%201.807.063v1.072c0%204.162.062%208.324.062%2012.486%200%20.82%200%201.766.935%202.207.934.379%201.495-.378%202.056-.946%205.171-4.792%2010.28-9.522%2015.452-14.251.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM35%2034.5c0%20.825-.563%201.5-1.25%201.5h-7.5c-.688%200-1.25-.675-1.25-1.5s.563-1.5%201.25-1.5h7.5c.688%200%201.25.675%201.25%201.5ZM37%2019h9c0%204-2.043%206-4.468%206C39.106%2025%2037%2023%2037%2019Zm-23%200h9c0%204-2.043%206-4.468%206C16.106%2025%2014%2023%2014%2019Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.792.063%2010.156.063.686%200%201.807.063%201.807.063v1.072c0%204.162.062%208.324.062%2012.486%200%20.82%200%201.766.935%202.207.934.379%201.495-.378%202.056-.946%205.171-4.792%2010.28-9.522%2015.452-14.251.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107ZM35%2034.5c0%20.825-.563%201.5-1.25%201.5h-7.5c-.688%200-1.25-.675-1.25-1.5s.563-1.5%201.25-1.5h7.5c.688%200%201.25.675%201.25%201.5ZM37%2019h9c0%204-2.043%206-4.468%206C39.106%2025%2037%2023%2037%2019Zm-23%200h9c0%204-2.043%206-4.468%206C16.106%2025%2014%2023%2014%2019Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  background-color: #0a3b45;
+  background-color: #16a34a;
 }
 .mood-icon.icon-mood-superbad {
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.792.063%2010.156.063.686%200%201.807.063%201.807.063v1.072c0%204.162.062%208.324.062%2012.486%200%20.82%200%201.766.935%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107Zm-14.313%2015.48c.626%203.702-.937%205.9-3.374%206.339-2.376.439-4.688-1.13-5.313-4.833l8.688-1.507ZM18.25%2026.988c-2.375-.439-4-2.636-3.375-6.339l8.688%201.506c-.688%203.704-2.938%205.21-5.313%204.833ZM38%2034.898c.438.502.438%201.318-.063%201.757-.5.44-1.312.44-1.75-.062-1.624-1.758-3.75-2.7-6.124-2.7-2.313%200-4.563%201.005-6.125%202.7a1.27%201.27%200%200%201-.938.376%201.49%201.49%200%200%201-.875-.314c-.5-.439-.563-1.255-.063-1.757A10.73%2010.73%200%200%201%2030%2031.383c3%200%205.938%201.255%208%203.515Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%205.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574.063%2055.95%200%2055.389%200H4.673c-.81%200-1.558.126-2.368.252C1.121.442.436%201.262.187%202.46.062%203.216%200%203.91%200%204.666V39.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.792.063%2010.156.063.686%200%201.807.063%201.807.063v1.072c0%204.162.062%208.324.062%2012.486%200%20.82%200%201.766.935%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2027.368%2060%2016.27%2060%205.107Zm-14.313%2015.48c.626%203.702-.937%205.9-3.374%206.339-2.376.439-4.688-1.13-5.313-4.833l8.688-1.507ZM18.25%2026.988c-2.375-.439-4-2.636-3.375-6.339l8.688%201.506c-.688%203.704-2.938%205.21-5.313%204.833ZM38%2034.898c.438.502.438%201.318-.063%201.757-.5.44-1.312.44-1.75-.062-1.624-1.758-3.75-2.7-6.124-2.7-2.313%200-4.563%201.005-6.125%202.7a1.27%201.27%200%200%201-.938.376%201.49%201.49%200%200%201-.875-.314c-.5-.439-.563-1.255-.063-1.757A10.73%2010.73%200%200%201%2030%2031.383c3%200%205.938%201.255%208%203.515Z%22%20fill%3D%22%23000%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  background-color: #0a3b45;
+  background-color: #16a34a;
 }
 .mood-icon.icon-mood-sad {
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%206.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574%201.063%2055.95%201%2055.389%201H4.673c-.81%200-1.558.126-2.368.252C1.121%201.442.436%202.262.187%203.46.062%204.216%200%204.91%200%205.666V40.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.73.063%2010.032.063.685%200%201.744.063%201.744.063v1.072c0%204.162.125%208.324.187%2012.486%200%20.82.062%201.766.997%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2028.368%2060%2017.27%2060%206.107ZM18.781%2021.336c-2.438%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.437%200%204.375%202.008%204.375%204.394.062%202.385-1.938%204.393-4.375%204.393Zm27.562-4.393c0%202.447-2%204.393-4.375%204.393-2.437%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.375-.063%204.375%201.946%204.375%204.394Zm-24.1%2016.31c-.5-.439-.563-1.255-.063-1.757a10.764%2010.764%200%200%201%208-3.515c3.063%200%205.938%201.255%208%203.515.438.502.438%201.318-.062%201.757-.5.44-1.313.44-1.75-.062-1.625-1.758-3.75-2.7-6.125-2.7-2.313%200-4.563%201.005-6.125%202.7-.563.502-1.375.502-1.875.062Z%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2059%22%3E%3Cpath%20d%3D%22M60%206.108c0-.82-.062-1.577-.187-2.396-.25-1.577-1.06-2.397-2.679-2.586C56.574%201.063%2055.95%201%2055.389%201H4.673c-.81%200-1.558.126-2.368.252C1.121%201.442.436%202.262.187%203.46.062%204.216%200%204.91%200%205.666V40.54c.125%202.522%201.06%203.468%203.551%203.468%203.303.063%206.73.063%2010.032.063.685%200%201.744.063%201.744.063v1.072c0%204.162.125%208.324.187%2012.486%200%20.82.062%201.766.997%202.207.934.379%201.495-.378%202.056-.946a3177.51%203177.51%200%200%201%2015.452-14.251c.498-.442.934-.568%201.557-.568h18.941c.81%200%201.558-.063%202.368-.126%201.869-.19%202.679-.883%202.928-2.775.062-.567.125-1.198.125-1.765C60%2028.368%2060%2017.27%2060%206.107ZM18.781%2021.336c-2.438%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.437%200%204.375%202.008%204.375%204.394.062%202.385-1.938%204.393-4.375%204.393Zm27.562-4.393c0%202.447-2%204.393-4.375%204.393-2.437%200-4.375-2.008-4.375-4.393%200-2.448%202-4.394%204.375-4.394%202.375-.063%204.375%201.946%204.375%204.394Zm-24.1%2016.31c-.5-.439-.563-1.255-.063-1.757a10.764%2010.764%200%200%201%208-3.515c3.063%200%205.938%201.255%208%203.515.438.502.438%201.318-.062%201.757-.5.44-1.313.44-1.75-.062-1.625-1.758-3.75-2.7-6.125-2.7-2.313%200-4.563%201.005-6.125%202.7-.563.502-1.375.502-1.875.062Z%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  background-color: #0a3b45;
+  background-color: #16a34a;
 }
 .mood-icon > use {
   display: none;

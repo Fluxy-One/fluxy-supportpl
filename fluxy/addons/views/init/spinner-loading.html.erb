@@ -1,13 +1,8 @@
 <%# Copyright (C) 2026 SIA Fluxy One %>
 <%# SPDX-License-Identifier: AGPL-3.0-only %>
-<%# Fluxy loading screen of the new desktop and mobile apps, in place of the Zammad one. %>
+<%# Fluxy loading screen of the new desktop and mobile apps, in place of the Zammad one: the flat Fluxy mark, half transparent. %>
 <%# Keeps the ids and classes the app script uses: loading-app, loading-animation, loading-failed. %>
 <%# The platform has a light theme only: the desktop app's theme switch is held at light before the app starts. %>
-<%# The app's own fonts load while this screen shows, so its text appears in Lato from the start. %>
-<link rel="preload" href="/fluxy/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fluxy/fonts/lato-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fluxy/fonts/lato-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fluxy/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
 <%= javascript_tag nonce: true do -%>
 (function () {
   var root = document.documentElement
@@ -17,11 +12,11 @@
   }
   keepLight()
   // The page layouts and the mobile app's entry point set Zammad's near-black for the phone's status
-  // bar; the platform is light, so the colour is held at paper.
+  // bar; the platform is light, so the colour is held at the platform ground.
   var themeColor = document.querySelector('meta[name="theme-color"]')
   if (themeColor) {
     var keepPaper = function () {
-      if (themeColor.getAttribute('content') !== '#fbfaf6') themeColor.setAttribute('content', '#fbfaf6')
+      if (themeColor.getAttribute('content') !== '#f6f8fa') themeColor.setAttribute('content', '#f6f8fa')
     }
     keepPaper()
     new MutationObserver(keepPaper).observe(themeColor, { attributes: true, attributeFilter: ['content'] })
@@ -31,8 +26,8 @@
 <% end -%>
 <style>
 :root {
-  --background-primary: #fbfaf6;
-  --text-contrast: #00262d;
+  --background-primary: #f6f8fa; /* dpp-bg-3 */
+  --text-contrast: #0a2540; /* dpp-ink-1 */
 }
 body,
 html,
@@ -46,7 +41,7 @@ html {
 body,
 html {
   margin: 0;
-  font-family: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', 'Noto Sans', system-ui, sans-serif;
   font-size: 16px;
   line-height: 21px;
 }
@@ -102,7 +97,7 @@ html {
 </style>
 <div id="loading-app">
   <div class="loading-main">
-    <svg class="loading-animation" width="56" height="56" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="#00262D" stroke="#548890" stroke-width="2"/><g fill="#ABEA14" transform="translate(10.500 5.000) scale(0.11224)"><path d="M98 146.998L49 196H0V146.998L49 98H98V146.998Z"/><path d="M97.3241 49L48.6645 98H0V49L48.6645 0H97.3241V49Z"/></g></svg>
+    <svg class="loading-animation" width="28" height="56" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98 196" aria-hidden="true"><g fill="#00262D" fill-opacity="0.35"><path d="M98 146.998L49 196H0V146.998L49 98H98V146.998Z"/><path d="M97.3241 49L48.6645 98H0V49L48.6645 0H97.3241V49Z"/></g></svg>
     <div class="loading-sr-text">
       <%= Translation.translate(local_assigns[:locale], 'Loading…') %>
     </div>

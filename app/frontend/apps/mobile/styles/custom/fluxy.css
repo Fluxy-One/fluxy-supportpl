@@ -1,64 +1,58 @@
 /* Copyright (C) 2026 SIA Fluxy One */
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-
-/* Fluxy skin for the mobile app: Fluxy Design System (Website) tokens, light theme only.
-   Zammad's mobile app is drawn dark: its palette is inverted here, so "black" is the paper the
-   page sits on and "white" is the teal ink. Every colour is a design-system token, named in the comment. */
+/* Fluxy skin for the mobile app: DPP by Fluxy Design System (the platform interface), light theme only.
+   Zammad's mobile app is drawn dark: its palette is inverted here, so "black" is the ground the page
+   sits on and "white" is the ink. Every colour is a token of that system, named in the comment.
+   The platform uses the system UI fonts: nothing is downloaded. */
 :root {
-  --font-sans: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: Lato, ui-monospace, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', 'Noto Sans', system-ui, sans-serif; /* dpp-font-sans */
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Roboto Mono', 'Liberation Mono', 'Noto Sans Mono', monospace; /* dpp-font-mono */
 
-  --color-black: #fbfaf6; /* paper */
-  --color-black-full: #00262d; /* ink */
-  --color-white: #00262d; /* ink */
+  --color-black: #f6f8fa; /* dpp-bg-3 */
+  --color-black-full: #0a2540; /* dpp-ink-1 */
+  --color-white: #0a2540; /* dpp-ink-1 */
 
-  --color-gray: #556d72; /* text-caption */
-  --color-gray-100: #1f4249; /* text-body */
-  --color-normal: #1f4249; /* text-body */
-  --color-gray-150: #37545a; /* text-secondary */
-  --color-gray-200: #a9b6b8; /* ink-30 */
-  --color-gray-300: #d8d3c4; /* hair-strong */
-  --color-gray-400: #f5f3eb; /* paper-2 */
-  --color-gray-500: #fffefb; /* surface-card */
-  --color-gray-600: #fffefb; /* surface-card */
-  --color-gray-700: #fffefb; /* surface-card */
-  --color-gray-highlight: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
-  --color-gray-light: rgba(251, 250, 246, 0.94); /* bg-paper-a94: the bottom bars over the page */
+  --color-gray: #697386; /* dpp-ink-3 */
+  --color-gray-100: #425466; /* dpp-ink-2 */
+  --color-normal: #425466; /* dpp-ink-2 */
+  --color-gray-150: #697386; /* dpp-ink-3 */
+  --color-gray-200: #8898aa; /* dpp-ink-4 */
+  --color-gray-300: #d5dce4; /* dpp-border-strong */
+  --color-gray-400: #eef1f4; /* dpp-bg-4 */
+  --color-gray-500: #ffffff; /* dpp-bg-1 */
+  --color-gray-600: #ffffff; /* dpp-bg-1 */
+  --color-gray-700: #ffffff; /* dpp-bg-1 */
+  --color-gray-highlight: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
+  --color-gray-light: rgba(246, 248, 250, 0.94); /* dpp-bg-3 at 94 %: the bottom bars over the page */
 
-  --color-blue: #00262d; /* teal */
-  --color-blue-dark: #0a3b45; /* teal-700 */
-  --color-blue-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --color-blue: #16a34a; /* dpp-action */
+  --color-blue-dark: #15803d; /* dpp-action-hover */
+  --color-blue-highlight: #f0fdf4; /* dpp-action-tint-soft */
 
-  --color-yellow: #fbb43c; /* amber */
-  --color-yellow-highlight: #fdebc9; /* amber-soft */
-  --color-yellow-inactive: #6b4a08; /* amber-ink */
+  --color-yellow: #f59e0b; /* dpp-attn */
+  --color-yellow-highlight: #fef3c7; /* dpp-attn-tint */
+  --color-yellow-inactive: #92400e; /* dpp-attn-deep */
 
-  --color-red: #b4462b; /* text-danger */
-  --color-red-bright: #b4462b; /* text-danger */
-  --color-red-highlight: rgba(0, 38, 45, 0.04); /* bg-ink-a04; the system has no danger tint (designer list) */
-  --color-red-dark: rgba(0, 38, 45, 0.04); /* bg-ink-a04; the system has no danger tint (designer list) */
+  --color-red: #df1b41; /* dpp-crit */
+  --color-red-bright: #df1b41; /* dpp-crit */
+  --color-red-highlight: #fef2f2; /* dpp-crit-tint-soft */
+  --color-red-dark: #fee2e2; /* dpp-crit-tint */
 
-  --color-green: #166534; /* text-positive */
-  --color-green-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --color-green: #16a34a; /* dpp-action */
+  --color-green-highlight: #dcfce7; /* dpp-action-tint */
 
-  --color-orange: #fbb43c; /* amber */
-  --color-pink: #abea14; /* lime: Zammad's pink marks the overviews tile */
-  --color-pink-bright: #b4462b; /* text-danger */
+  --color-orange: #f59e0b; /* dpp-attn */
+  --color-pink: #3f73da; /* dpp-info: Zammad's pink marks the overviews tile */
+  --color-pink-bright: #df1b41; /* dpp-crit */
 }
 
 /* The page layout sets the font on body and html in an inline style; :root raises specificity above it. */
 :root,
 :root body {
   font-family: var(--font-sans);
-  background-color: #fbfaf6; /* paper */
-  color: #00262d; /* ink */
+  background-color: #f6f8fa; /* dpp-bg-3 */
+  color: #0a2540; /* dpp-ink-1 */
 }
 
 /* The mobile app's Tailwind theme names Fira Sans for font-sans; the skin replaces it. */
@@ -66,7 +60,7 @@
   font-family: var(--font-sans);
 }
 
-/* After the inversion, text set "white" on a teal fill would be teal: on teal it is paper. */
+/* After the inversion, text set "white" on a green fill would be ink: on green it is white. */
 .bg-blue,
 .bg-blue.text-white,
 .bg-blue .text-white,
@@ -75,23 +69,24 @@
 [data-variant='secondary'] [class*='formkit-variant-secondary:bg-blue'],
 [data-variant='secondary'][class*='formkit-variant-secondary:bg-blue'] {
   /* Some buttons set !text-white, an important rule inside Tailwind's layer that no unlayered rule
-     can beat: inside a teal fill "white" itself is turned back to paper. */
-  --color-white: #fbfaf6; /* paper */
-  color: #fbfaf6; /* paper */
+     can beat: inside a green fill "white" itself is turned back to white. */
+  --color-white: #ffffff; /* dpp-primary-foreground */
+  color: #ffffff; /* dpp-primary-foreground */
 }
 
-/* Text set "black" on amber would be paper: on amber it is ink. */
+/* The submit button ("Save", "Create") is the do-it action: green with white text, not Zammad's yellow. */
 .bg-yellow.text-black,
-.bg-yellow .text-black,
 [data-variant='submit'] [class*='formkit-variant-submit:bg-yellow'],
 [data-variant='submit'][class*='formkit-variant-submit:bg-yellow'] {
-  color: #00262d; /* ink */
+  background-color: #16a34a; /* dpp-action */
+  --color-black: #ffffff;
+  color: #ffffff; /* dpp-primary-foreground */
 }
 
 /* Autofilled inputs keep ink text on the light ground. */
 :-webkit-autofill {
-  -webkit-text-fill-color: #00262d;
-  caret-color: #00262d;
+  -webkit-text-fill-color: #0a2540;
+  caret-color: #0a2540;
 }
 
 svg.icon:has(> use[href='#icon-logo']) {
@@ -108,10 +103,10 @@ a[href*='zammad.com'] {
   display: none;
 }
 
-/* Motion of the design system: ease and 180 ms; nothing moves under reduced motion. */
+/* Colour transitions only, 150 ms; nothing moves under reduced motion. */
 :root {
-  --default-transition-duration: 180ms; /* dur */
-  --default-transition-timing-function: cubic-bezier(0.2, 0.6, 0.2, 1); /* ease */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
