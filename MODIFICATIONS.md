@@ -28,6 +28,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-18 | After sign-in, users land in the new desktop app (`/desktop/`) instead of the old interface; the old one stays at `/`. | `fluxy/door/door.go` |
 | 2026-12-18 | Users who sign in through the door do not see the "New desktop BETA UI" notice: the door marks it as read in the browser. | `fluxy/door/web/static/login.js` |
 | 2026-12-18 | The application runs from an image built from this repository instead of the upstream image. | `fluxy/build/`, `fluxy/infra/registry.tf` |
+| 2026-12-21 | Device logging is off: the permission `user_preferences.device` is inactive. No device list in the profile, no mail about a sign-in from a new device or country. | `fluxy/infra/scripts/init.sh` |
 
 ## Files added by Fluxy
 

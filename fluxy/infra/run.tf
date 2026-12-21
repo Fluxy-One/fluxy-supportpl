@@ -81,6 +81,12 @@ resource "google_cloud_run_v2_service" "support" {
         name  = "ZAMMAD_ALTERNATIVE_FQDN"
         value = var.alternative_fqdn
       }
+      # Zammad caches record lookups per instance for days. A change of the install
+      # script starts a new revision, which reads what the script wrote.
+      env {
+        name  = "INSTALL_SCRIPT_SHA256"
+        value = sha256(replace(file("${path.module}/scripts/init.sh"), "\r", ""))
+      }
       env {
         name = "DATABASE_URL"
         value_source {
