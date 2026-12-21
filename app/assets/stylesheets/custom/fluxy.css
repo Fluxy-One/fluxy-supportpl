@@ -195,3 +195,9 @@ select,
 .dropdown-menu {
   border-radius: 6px; /* r */
 }
+
+/* Links to Zammad's own sites (translation platform, documentation) do not belong on a Fluxy surface. */
+a[href*='zammad.org'],
+a[href*='zammad.com'] {
+  display: none;
+}
