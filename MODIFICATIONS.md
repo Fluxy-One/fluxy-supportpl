@@ -26,6 +26,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-18 | Lookups at third-party services are off: `geo_ip_backend`, `geo_location_backend`, `geo_calendar_backend`, `image_backend`. | `fluxy/infra/scripts/init.sh` |
 | 2026-12-18 | The new desktop app and the mobile app use Fluxy colors and fonts, and the Fluxy mark in place of the Zammad logo. | `app/frontend/apps/desktop/styles/custom/`, `app/frontend/apps/mobile/styles/custom/` (build-time skin folders) |
 | 2026-12-18 | After sign-in, users land in the new desktop app (`/desktop/`) instead of the old interface; the old one stays at `/`. | `fluxy/door/door.go` |
+| 2026-12-21 | After sign-in, and when a signed-in person opens the bare address, phones land in the mobile app (`/mobile/`) and other devices in the new desktop app (`/desktop/`). The old interface at `/` is reached by a link from inside the site or with a query, such as `/?admin`. | `fluxy/door/door.go` |
 | 2026-12-18 | Users who sign in through the door do not see the "New desktop BETA UI" notice: the door marks it as read in the browser. | `fluxy/door/web/static/login.js` |
 | 2026-12-18 | The application runs from an image built from this repository instead of the upstream image. | `fluxy/build/`, `fluxy/infra/registry.tf` |
 | 2026-12-21 | Signing out in the new desktop or mobile interface ends the door session too and lands on the door's signed-out page, not on the application's own sign-in page. | `fluxy/door/door.go` |

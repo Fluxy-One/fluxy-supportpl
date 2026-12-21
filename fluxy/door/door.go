@@ -327,6 +327,10 @@ func (d *door) guard(next http.Handler) http.Handler {
 			http.Error(w, "password sign-in is closed; sign in with Google", http.StatusForbidden)
 			return
 		}
+		if isOpeningSite(r) {
+			http.Redirect(w, r, startPage(r), http.StatusSeeOther)
+			return
+		}
 		next.ServeHTTP(w, r.WithContext(withEmail(r.Context(), email)))
 	})
 }
@@ -407,8 +411,8 @@ func (d *door) proxy() http.Handler {
 				log.Printf("no application account: %s", emailFrom(req.Context()))
 				redirectResponse(resp, "/__door/login?e=no-account", true)
 			case req.URL.Path == "/auth/sso" && isRedirect(resp.StatusCode) && isAppRoot(resp.Header.Get("Location")):
-				// Clients work in the new interface; the old one stays reachable at /.
-				resp.Header.Set("Location", "/desktop/")
+				// Clients work in the new interface; the old one stays reachable from inside the site.
+				resp.Header.Set("Location", startPage(req))
 			case req.URL.Path == "/auth/sso" && resp.StatusCode >= 500:
 				redirectResponse(resp, "/__door/login?e=app-unavailable", false)
 			case req.URL.Path == "/api/v1/signout" && req.Method == http.MethodDelete:
@@ -468,4 +472,25 @@ func isAppRoot(location string) bool {
 		return false
 	}
 	return (u.Path == "" || u.Path == "/") && u.RawQuery == ""
+}
+
+// startPage is the new interface that fits the device: the mobile one on phones, the desktop one
+// elsewhere. Without it a phone loads the desktop page and is then sent on to the mobile one.
+func startPage(r *http.Request) string {
+	ua := r.Header.Get("User-Agent")
+	if strings.Contains(ua, "Mobi") || strings.Contains(ua, "Android") {
+		return "/mobile/"
+	}
+	return "/desktop/"
+}
+
+// isOpeningSite reports a person opening the bare address, typed or from a bookmark. The old
+// interface at / stays reachable by a link from inside the site (its Referer is this site) or with
+// any query, such as /?admin, because the old interface still holds the administration pages.
+func isOpeningSite(r *http.Request) bool {
+	if !isPage(r) || r.URL.Path != "/" || r.URL.RawQuery != "" {
+		return false
+	}
+	ref, err := url.Parse(r.Referer())
+	return r.Referer() == "" || err != nil || ref.Host != r.Host
 }
