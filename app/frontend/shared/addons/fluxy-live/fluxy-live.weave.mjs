@@ -21,4 +21,10 @@ export const addonWeaveRules = [
       "__fluxyLiveRefresh(() => { __fluxyNotify.removeNotification('connection-lost') })",
     ].join('\n'),
   },
+  {
+    // The reply dialog on a phone has two ways out with the same text kept: "Done" closes it and
+    // keeps the draft, "Save" sends it. People read "Done" as sending; only "Save" stays.
+    target: 'apps/mobile/pages/ticket/components/TicketDetailView/ArticleReplyDialog.vue',
+    template: [{ match: { component: 'CommonButton', attr: { name: 'variant', value: 'primary' } }, remove: true }],
+  },
 ]

@@ -96,7 +96,7 @@ func TestGuardAndProxy(t *testing.T) {
 		r.Header.Set("Accept", "text/html")
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
-		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/__door/login" {
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/login" {
 			t.Fatalf("got %d %q", w.Code, w.Header().Get("Location"))
 		}
 	})
@@ -155,7 +155,7 @@ func TestGuardAndProxy(t *testing.T) {
 		}
 	})
 	t.Run("sign-in page and its files are served", func(t *testing.T) {
-		for _, p := range []string{"/__door/login", "/__door/static/login.js", "/__door/static/login.css"} {
+		for _, p := range []string{"/login", "/__door/static/login.js", "/__door/static/login.css"} {
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, httptest.NewRequest("GET", p, nil))
 			if w.Code != http.StatusOK {
@@ -244,24 +244,24 @@ func TestWaysBackToSignIn(t *testing.T) {
 
 	t.Run("no application account", func(t *testing.T) {
 		status = http.StatusUnauthorized
-		expectLogin(t, do("GET", "/auth/sso", good), "/__door/login?e=no-account", true)
+		expectLogin(t, do("GET", "/auth/sso", good), "/login?e=no-account", true)
 	})
 	t.Run("application error", func(t *testing.T) {
 		status = http.StatusInternalServerError
-		expectLogin(t, do("GET", "/auth/sso", good), "/__door/login?e=app-unavailable", false)
+		expectLogin(t, do("GET", "/auth/sso", good), "/login?e=app-unavailable", false)
 	})
 	t.Run("ended session", func(t *testing.T) {
 		old := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(-time.Minute))}
-		expectLogin(t, do("GET", "/", old), "/__door/login?e=session-ended", true)
+		expectLogin(t, do("GET", "/", old), "/login?e=session-ended", true)
 	})
 	t.Run("sign-in page while signed in", func(t *testing.T) {
-		w := do("GET", "/__door/login", good)
+		w := do("GET", "/login", good)
 		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/auth/sso" {
 			t.Fatalf("got %d %q", w.Code, w.Header().Get("Location"))
 		}
 	})
 	t.Run("sign out", func(t *testing.T) {
-		expectLogin(t, do("GET", "/__door/logout", good), "/__door/login?e=signed-out", true)
+		expectLogin(t, do("GET", "/__door/logout", good), "/login?e=signed-out", true)
 	})
 	t.Run("signing out of the application ends the door session", func(t *testing.T) {
 		status = http.StatusOK
@@ -358,7 +358,7 @@ func TestApplicationUnreachable(t *testing.T) {
 	r.AddCookie(good)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
-	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/__door/login?e=app-unavailable" {
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/login?e=app-unavailable" {
 		t.Fatalf("page: got %d %q", w.Code, w.Header().Get("Location"))
 	}
 	r = httptest.NewRequest("GET", "/api/v1/users/me", nil)
@@ -423,7 +423,7 @@ func TestSiteIconsAreTheDoorsOwn(t *testing.T) {
 func TestSignInPageNamesItsFilesByVersion(t *testing.T) {
 	d := testDoor(t, "http://127.0.0.1:1")
 	w := httptest.NewRecorder()
-	d.routes().ServeHTTP(w, httptest.NewRequest("GET", "/__door/login", nil))
+	d.routes().ServeHTTP(w, httptest.NewRequest("GET", "/login", nil))
 	body := w.Body.String()
 	if len(d.version) != 12 {
 		t.Fatalf("version = %q", d.version)
@@ -452,7 +452,11 @@ func TestOpeningTheSiteLandsOnTheDevicesInterface(t *testing.T) {
 		{"link from another site", "/", laptop, "https://mail.example.org/", "/desktop/"},
 		{"admin link inside the site", "/", laptop, "https://example.com/desktop/", ""},
 		{"old interface on purpose", "/?admin", laptop, "", ""},
-		{"deep link", "/desktop/tickets/1", phone, "", ""},
+		{"deep link on a laptop", "/desktop/tickets/1", laptop, "", ""},
+		{"deep link on a phone", "/desktop/tickets/1", phone, "", "/mobile/tickets/1"},
+		{"old interface on a phone", "/?admin", phone, "", "/mobile/"},
+		{"desktop page on a phone", "/desktop/tickets/view/my_assigned", phone, "", "/mobile/"},
+		{"mobile page on a phone", "/mobile/tickets/1", phone, "", ""},
 	} {
 		asked = ""
 		r := httptest.NewRequest("GET", tc.path, nil)
@@ -560,5 +564,57 @@ func TestApplicationErrorPagesAreFluxys(t *testing.T) {
 	status = http.StatusNotFound
 	if w := do("/api/v1/nothing", "application/json"); !strings.Contains(w.Body.String(), "Phoenix") {
 		t.Error("an API answer was replaced")
+	}
+}
+
+func TestApplicationSignInPagesLeadToGoogleSignIn(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		w.Write([]byte("<html><head><title>a</title></head><body>app</body></html>"))
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	for _, p := range []string{"/mobile/login", "/desktop/login", "/mobile/login/"} {
+		r := httptest.NewRequest("GET", p, nil)
+		r.Header.Set("Accept", "text/html")
+		r.AddCookie(good)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/auth/sso" {
+			t.Errorf("%s: got %d %q", p, w.Code, w.Header().Get("Location"))
+		}
+	}
+	r := httptest.NewRequest("GET", "/desktop/", nil)
+	r.Header.Set("Accept", "text/html")
+	r.AddCookie(good)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if !strings.Contains(w.Body.String(), "/__door/static/session-guard.js") {
+		t.Errorf("page has no session guard: %.200q", w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/__door/login?e=signed-out", nil))
+	if w.Code != http.StatusMovedPermanently || w.Header().Get("Location") != "/login?e=signed-out" {
+		t.Errorf("old sign-in address: got %d %q", w.Code, w.Header().Get("Location"))
+	}
+}
+
+func TestKnowledgeBaseEnUsAddressesMoveToEnglish(t *testing.T) {
+	d := testDoor(t, "http://127.0.0.1:1")
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	for path, want := range map[string]string{
+		"/help/en-us":               "/help/en",
+		"/help/en-us/1-start/2-faq": "/help/en/1-start/2-faq",
+		"/help/en-us/tag/x?page=2":  "/help/en/tag/x?page=2",
+	} {
+		r := httptest.NewRequest("GET", path, nil)
+		r.AddCookie(good)
+		w := httptest.NewRecorder()
+		d.routes().ServeHTTP(w, r)
+		if w.Code != http.StatusMovedPermanently || w.Header().Get("Location") != want {
+			t.Errorf("%s: got %d %q", path, w.Code, w.Header().Get("Location"))
+		}
 	}
 }

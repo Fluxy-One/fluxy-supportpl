@@ -77,7 +77,7 @@ func TestPagesCountViewsWithUmami(t *testing.T) {
 	}
 	disposition = ""
 
-	r := httptest.NewRequest("GET", "/__door/login?e=signed-out", nil)
+	r := httptest.NewRequest("GET", "/login?e=signed-out", nil)
 	lw := httptest.NewRecorder()
 	h.ServeHTTP(lw, r)
 	if !strings.Contains(lw.Body.String(), umamiSrc) || !strings.Contains(lw.Header().Get("Content-Security-Policy"), "https://stats.example.net") {
@@ -130,13 +130,13 @@ func TestPagesWithoutAHeadElementGetUmamiAfterTheTitle(t *testing.T) {
 	defer app.Close()
 	d := testDoor(t, app.URL)
 	d.analytics, _ = newAnalytics(umamiSrc, "site-1")
-	r := httptest.NewRequest("GET", "/help/en-us", nil)
+	r := httptest.NewRequest("GET", "/help/en", nil)
 	r.Header.Set("Accept", "text/html")
 	r.AddCookie(&http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))})
 	w := httptest.NewRecorder()
 	d.routes().ServeHTTP(w, r)
 	body := w.Body.String()
-	if !strings.Contains(body, "<title>Help</title><script src=\"/__door/static/analytics-filter.js") || !strings.Contains(w.Header().Get("Content-Security-Policy"), "https://stats.example.net") {
+	if !strings.Contains(body, "<title>Help</title><script src=\"/__door/static/session-guard.js") || !strings.Contains(w.Header().Get("Content-Security-Policy"), "https://stats.example.net") {
 		t.Errorf("page without a head element: policy %q, body %.300q", w.Header().Get("Content-Security-Policy"), body)
 	}
 }

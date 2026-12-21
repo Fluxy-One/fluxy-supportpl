@@ -8,11 +8,15 @@
 // Fluxy form differs from what is stored, and it refuses to run if a placeholder would change.
 
 ;(async () => {
+  // The sources are Zammad's en-us strings; the installation's language is its own locale en,
+  // which holds a row only where its text differs from the source.
   let en = []
-  for (let page = 1; page <= 30; page += 1) {
+  const stored = new Map()
+  for (let page = 1; page <= 40; page += 1) {
     const rows = await (await fetch(`/api/v1/translations?per_page=500&page=${page}`)).json()
     if (!rows.length) break
     en = en.concat(rows.filter((row) => row.locale === 'en-us'))
+    rows.filter((row) => row.locale === 'en').forEach((row) => stored.set(row.source, row.target))
   }
 
   const words = { ticket: 'case', tickets: 'cases', Ticket: 'Case', Tickets: 'Cases', TICKET: 'CASE', TICKETS: 'CASES' }
@@ -31,7 +35,7 @@
   const emptied = new Set(['Did you know?', 'Did you know? You can help translating %s at:'])
 
   const todo = en
-    .map((row) => [row.source, emptied.has(row.source) ? '\u200b' : fluxy(row.source), row.target])
+    .map((row) => [row.source, emptied.has(row.source) ? '\u200b' : fluxy(row.source), stored.get(row.source) ?? row.source])
     .filter(([source, target, stored]) => source !== target && target !== stored)
 
   const broken = todo.filter(
@@ -48,7 +52,7 @@
     const response = await fetch('/api/v1/translations/upsert', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-      body: JSON.stringify({ locale: 'en-us', source, target }),
+      body: JSON.stringify({ locale: 'en', source, target }),
     })
     if (response.ok) written += 1
   }
