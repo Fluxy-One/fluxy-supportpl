@@ -71,6 +71,16 @@ resource "google_cloud_run_v2_service" "support" {
         name  = "MAX_THREADS"
         value = tostring(var.web_max_threads)
       }
+      # Zammad reads the accepted browser origins once, at boot. Naming the host
+      # names here makes a change of them start a new revision.
+      env {
+        name  = "ZAMMAD_FQDN"
+        value = var.fqdn
+      }
+      env {
+        name  = "ZAMMAD_ALTERNATIVE_FQDN"
+        value = var.alternative_fqdn
+      }
       env {
         name = "DATABASE_URL"
         value_source {
@@ -173,6 +183,10 @@ resource "google_cloud_run_v2_job" "init" {
         env {
           name  = "ZAMMAD_FQDN"
           value = var.fqdn
+        }
+        env {
+          name  = "ZAMMAD_ALTERNATIVE_FQDN"
+          value = var.alternative_fqdn
         }
         env {
           name  = "ADMIN_EMAIL"

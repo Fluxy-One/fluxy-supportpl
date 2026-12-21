@@ -4,6 +4,9 @@ project_id  = "your-project-id"
 fqdn        = "support.example.com"
 admin_email = "admin@example.com"
 
+# A second host name that stays valid, for example the Cloud Run address of the door.
+alternative_fqdn = ""
+
 # public = false keeps the service reachable only for callers with the Cloud Run invoker role.
 public = false
 

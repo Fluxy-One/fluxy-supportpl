@@ -35,6 +35,12 @@ variable "fqdn" {
   type        = string
 }
 
+variable "alternative_fqdn" {
+  description = "Second host name Zammad accepts browser connections from, for example the Cloud Run address of the door while people move to the company host name. Empty: none."
+  type        = string
+  default     = ""
+}
+
 variable "admin_email" {
   description = "Email of the first administrator. Used once, at first install."
   type        = string
