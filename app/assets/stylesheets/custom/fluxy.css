@@ -205,7 +205,7 @@ select,
 
 #navigation .is-active,
 #navigation .active {
-  color: #16a34a; /* dpp-sb-active-text */
+  color: #166534; /* dpp-action-deep: green text holds 4.5:1 only in the deep shade */
 }
 
 /* Links to Zammad's own sites (translation platform, documentation) do not belong on a Fluxy surface. */
@@ -372,8 +372,9 @@ svg > use[href$='#icon-web'],
   color: #166534; /* dpp-action-deep */
 }
 
-.activity-counter.js-notificationsCounter {
+.search .logo .activity-counter.js-notificationsCounter {
   background: #b91c1c; /* dpp-crit-hover: white text at 6:1 */
+  border-radius: 9999px; /* dpp-r-pill: a badge */
   color: #ffffff;
 }
 
@@ -384,21 +385,25 @@ body small,
 }
 
 /* Radius: fields and tabs 6px, cards 12px. */
-#global-search,
-.search input,
-input.js-search,
-input.js-searchField,
-.tabs,
-.tab {
+#app input[type='search'],
+#app .tabs,
+#app .tab,
+#app .textBubble,
+#app .ticket-title-update,
+#app .richtext-content {
   border-radius: 6px; /* dpp-r-md */
 }
 
-.stat-widget,
-.section-inner,
-.stats-row {
+#app .stat-widget,
+#app .section-inner,
+#app .stats-row {
   border-radius: 12px; /* dpp-r-xl */
 }
 
 .small.loading.icon {
   background-color: #16a34a; /* dpp-action */
+}
+
+.icon-marker {
+  fill: #8898aa; /* dpp-ink-4: an icon, not text */
 }
