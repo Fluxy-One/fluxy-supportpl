@@ -26,11 +26,17 @@
   const placeholders = (text) =>
     JSON.stringify([text.match(/#\{[^}]*\}/g), text.match(/%[sd0-9]/g), text.match(/<[^>]+>/g)])
 
+  // The invitation to translate Zammad leads to Zammad's platform: its words are emptied (a zero-width space,
+  // because an empty translation falls back to the English source).
+  const emptied = new Set(['Did you know?', 'Did you know? You can help translating %s at:'])
+
   const todo = en
-    .map((row) => [row.source, fluxy(row.source), row.target])
+    .map((row) => [row.source, emptied.has(row.source) ? '\u200b' : fluxy(row.source), row.target])
     .filter(([source, target, stored]) => source !== target && target !== stored)
 
-  const broken = todo.filter(([source, target]) => placeholders(source) !== placeholders(target))
+  const broken = todo.filter(
+    ([source, target]) => !emptied.has(source) && placeholders(source) !== placeholders(target),
+  )
   if (broken.length) {
     console.error('Placeholders would change; nothing written.', broken)
     return

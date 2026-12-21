@@ -71,8 +71,11 @@
 .bg-blue.text-white,
 .bg-blue .text-white,
 [data-variant='primary'] [class*='formkit-variant-primary:bg-blue'],
-[data-variant='primary'][class*='formkit-variant-primary:bg-blue'] {
-  color: #fbfaf6; /* paper */
+[data-variant='primary'][class*='formkit-variant-primary:bg-blue'],
+[data-variant='secondary'] [class*='formkit-variant-secondary:bg-blue'],
+[data-variant='secondary'][class*='formkit-variant-secondary:bg-blue'] {
+  /* The button sets !text-white; on teal the text must be paper. */
+  color: #fbfaf6 !important; /* paper */
 }
 
 /* Text set "black" on amber would be paper: on amber it is ink. */
