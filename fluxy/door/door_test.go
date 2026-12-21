@@ -269,6 +269,83 @@ func TestWaysBackToSignIn(t *testing.T) {
 	})
 }
 
+func TestNewInterfaceSignOut(t *testing.T) {
+	answer := `{"data":{"logout":{"success":true,"externalLogoutUrl":null,"__typename":"LogoutPayload"}}}`
+	var gotEncoding string
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotEncoding = r.Header.Get("Accept-Encoding")
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(answer))
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+
+	post := func(body string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "/graphql", strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Accept-Encoding", "gzip")
+		r.AddCookie(good)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	logout := func(t *testing.T, w *httptest.ResponseRecorder) map[string]any {
+		t.Helper()
+		var got struct {
+			Data struct {
+				Logout map[string]any `json:"logout"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+			t.Fatalf("answer is not JSON: %v: %s", err, w.Body.String())
+		}
+		return got.Data.Logout
+	}
+	cleared := func(w *httptest.ResponseRecorder) bool {
+		return strings.Contains(w.Header().Get("Set-Cookie"), cookieName+"=;")
+	}
+
+	t.Run("sign-out ends the door session and names the signed-out page", func(t *testing.T) {
+		w := post(`{"operationName":"logout","variables":{},"query":"mutation logout { logout { success externalLogoutUrl } }"}`)
+		got := logout(t, w)
+		if !cleared(w) || got["externalLogoutUrl"] != signedOutPage || got["success"] != true || got["__typename"] != "LogoutPayload" {
+			t.Fatalf("cleared = %v, answer = %v", cleared(w), got)
+		}
+		if gotEncoding != "identity" {
+			t.Errorf("application was asked for a compressed answer: %q", gotEncoding)
+		}
+	})
+	t.Run("a sign-out address of the application is kept", func(t *testing.T) {
+		answer = `{"data":{"logout":{"success":true,"externalLogoutUrl":"https://idp.example.com/slo"}}}`
+		w := post(`{"operationName":"logout","variables":{},"query":"mutation logout { logout { success externalLogoutUrl } }"}`)
+		if got := logout(t, w); !cleared(w) || got["externalLogoutUrl"] != "https://idp.example.com/slo" {
+			t.Fatalf("cleared = %v, answer = %v", cleared(w), got)
+		}
+	})
+	t.Run("a failed sign-out changes nothing", func(t *testing.T) {
+		answer = `{"data":{"logout":null},"errors":[{"message":"no"}]}`
+		w := post(`{"operationName":"logout","variables":{},"query":"mutation logout { logout { success externalLogoutUrl } }"}`)
+		if cleared(w) || w.Body.String() != answer {
+			t.Fatalf("cleared = %v, answer = %s", cleared(w), w.Body.String())
+		}
+	})
+	t.Run("any other operation passes untouched", func(t *testing.T) {
+		answer = `{"data":{"currentUser":{"id":"1"}}}`
+		w := post(`{"operationName":"currentUser","variables":{},"query":"query currentUser { currentUser { id } }"}`)
+		if cleared(w) || w.Body.String() != answer || gotEncoding != "gzip" {
+			t.Fatalf("cleared = %v, encoding = %q, answer = %s", cleared(w), gotEncoding, w.Body.String())
+		}
+	})
+	t.Run("a batch passes untouched", func(t *testing.T) {
+		w := post(`[{"operationName":"logout","query":"mutation logout { logout { success } }"}]`)
+		if cleared(w) || w.Body.String() != answer {
+			t.Fatalf("cleared = %v, answer = %s", cleared(w), w.Body.String())
+		}
+	})
+}
+
 func TestApplicationUnreachable(t *testing.T) {
 	d := testDoor(t, "http://127.0.0.1:1")
 	h := d.routes()
