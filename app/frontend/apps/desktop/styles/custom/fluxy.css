@@ -291,3 +291,37 @@ button.bg-yellow-300.text-black:hover:not(:disabled) {
 button[class*='hover:outline-blue-600']:hover {
   outline: none;
 }
+
+/* The active task in the sidebar: the same green label on the palest green as the active
+   navigation item, not Zammad's yellow fill. Only the item is renamed; its icons keep their colours. */
+#primary-sidebar a[class~='!bg-yellow-500'] {
+  --color-yellow-500: #f0fdf4; /* dpp-sb-active-bg */
+  --color-white: #166534; /* dpp-action-deep */
+}
+
+#primary-sidebar a[class~='!bg-yellow-500'] > * {
+  --color-yellow-500: #f59e0b; /* dpp-attn */
+}
+
+/* A status label on its tint takes the deep shade of its colour (honey 2:1 on its tint). */
+[class~='bg-yellow-50'],
+[class~='bg-yellow-100'],
+[class~='bg-yellow-200'] {
+  --color-yellow-300: #92400e; /* dpp-attn-deep */
+  --color-yellow-500: #92400e; /* dpp-attn-deep */
+  --color-yellow-600: #92400e; /* dpp-attn-deep */
+}
+
+[class~='bg-red-50'],
+[class~='bg-pink-100'] {
+  --color-red-400: #991b1b; /* dpp-crit-text */
+  --color-red-500: #991b1b; /* dpp-crit-text */
+  --color-pink-500: #991b1b; /* dpp-crit-text */
+}
+
+[class~='bg-green-100'],
+[class~='bg-green-250'],
+[class~='bg-green-300'] {
+  --color-green-400: #166534; /* dpp-action-deep */
+  --color-green-500: #166534; /* dpp-action-deep */
+}
