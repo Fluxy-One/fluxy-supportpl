@@ -4,6 +4,8 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"embed"
@@ -12,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
@@ -23,6 +26,12 @@ import (
 )
 
 const cookieName = "__session"
+
+// Where the new interfaces send the browser after their sign-out, so the door session ends too.
+const signedOutPage = "/__door/login?e=signed-out"
+
+// The sign-out request of the new interfaces is about 150 bytes. A larger body is not it.
+const signOutBodyLimit = 4096
 
 //go:embed web
 var web embed.FS
@@ -74,7 +83,7 @@ func (d *door) routes() http.Handler {
 	mux.Handle("GET /__door/static/", http.StripPrefix("/__door/", http.FileServerFS(static)))
 	mux.HandleFunc("POST /__door/session", d.createSession)
 	mux.HandleFunc("GET /__door/logout", d.logout)
-	mux.Handle("/", d.guard(d.proxy()))
+	mux.Handle("/", d.guard(markGraphQLSignOut(d.proxy())))
 	return securityHeaders(mux)
 }
 
@@ -158,7 +167,71 @@ func (d *door) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func clearSession(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+	http.SetCookie(w, clearedCookie())
+}
+
+func clearedCookie() *http.Cookie {
+	return &http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}
+}
+
+type graphQLSignOutKey struct{}
+
+func isGraphQLSignOut(ctx context.Context) bool {
+	v, _ := ctx.Value(graphQLSignOutKey{}).(bool)
+	return v
+}
+
+// markGraphQLSignOut recognises the sign-out of the new desktop and mobile interfaces. They sign out
+// with the GraphQL mutation "logout", sent on its own, and never call /api/v1/signout.
+func markGraphQLSignOut(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/graphql" || r.ContentLength <= 0 || r.ContentLength > signOutBodyLimit {
+			next.ServeHTTP(w, r)
+			return
+		}
+		body, err := io.ReadAll(io.LimitReader(r.Body, signOutBodyLimit))
+		r.Body.Close()
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		var op struct {
+			OperationName string `json:"operationName"`
+		}
+		if err != nil || json.Unmarshal(body, &op) != nil || op.OperationName != "logout" {
+			next.ServeHTTP(w, r)
+			return
+		}
+		// The answer is rewritten below, so it has to arrive uncompressed.
+		r.Header.Set("Accept-Encoding", "identity")
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), graphQLSignOutKey{}, true)))
+	})
+}
+
+// endDoorSessionOnSignOut ends the door session with the application session. The interface follows
+// externalLogoutUrl when the answer carries one; without it the person would stay on a sign-in page
+// of the application that the door keeps closed, still signed in at the door.
+func endDoorSessionOnSignOut(resp *http.Response) error {
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	resp.Body.Close()
+	if err != nil {
+		return err
+	}
+	var answer struct {
+		Data struct {
+			Logout map[string]any `json:"logout"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(body, &answer) == nil && answer.Data.Logout["success"] == true {
+		resp.Header.Add("Set-Cookie", clearedCookie().String())
+		if u, _ := answer.Data.Logout["externalLogoutUrl"].(string); u == "" {
+			answer.Data.Logout["externalLogoutUrl"] = signedOutPage
+			if rewritten, err := json.Marshal(map[string]any{"data": map[string]any{"logout": answer.Data.Logout}}); err == nil {
+				body = rewritten
+			}
+		}
+	}
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	resp.ContentLength = int64(len(body))
+	resp.Header.Set("Content-Length", strconv.Itoa(len(body)))
+	return nil
 }
 
 // loginWith sends a page request back to the sign-in page with a reason it explains.
@@ -279,7 +352,9 @@ func (d *door) proxy() http.Handler {
 			if err != nil {
 				log.Printf("upstream token: %v", err)
 			}
-			h.Set("Authorization", "Bearer "+tok)
+			// Not Authorization: the application reads that header as a sign-in of its own and
+			// answers 401 to a person who has no application session yet.
+			h.Set("X-Serverless-Authorization", "Bearer "+tok)
 		},
 		ModifyResponse: func(resp *http.Response) error {
 			req := resp.Request
@@ -295,7 +370,9 @@ func (d *door) proxy() http.Handler {
 				redirectResponse(resp, "/__door/login?e=app-unavailable", false)
 			case req.URL.Path == "/api/v1/signout" && req.Method == http.MethodDelete:
 				// Signing out of the application signs out of the door too.
-				resp.Header.Add("Set-Cookie", (&http.Cookie{Name: cookieName, Value: "", Path: "/", MaxAge: -1, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}).String())
+				resp.Header.Add("Set-Cookie", clearedCookie().String())
+			case isGraphQLSignOut(req.Context()) && resp.StatusCode == http.StatusOK:
+				return endDoorSessionOnSignOut(resp)
 			}
 			return nil
 		},
