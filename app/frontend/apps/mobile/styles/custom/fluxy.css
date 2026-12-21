@@ -102,3 +102,19 @@ a[href*='zammad.org'],
 a[href*='zammad.com'] {
   display: none;
 }
+
+/* Motion of the design system: ease and 180 ms; nothing moves under reduced motion. */
+:root {
+  --default-transition-duration: 180ms; /* dur */
+  --default-transition-timing-function: cubic-bezier(0.2, 0.6, 0.2, 1); /* ease */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
