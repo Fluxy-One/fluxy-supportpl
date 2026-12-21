@@ -28,7 +28,11 @@ import (
 const cookieName = "__session"
 
 // Where the new interfaces send the browser after their sign-out, so the door session ends too.
-const signedOutPage = "/__door/login?e=signed-out"
+const signedOutPage = loginPath + "?e=signed-out"
+
+// The sign-in page. The application has no page at this address: its own sign-in pages are
+// /desktop/login and /mobile/login, and the old interface signs in at #login.
+const loginPath = "/login"
 
 // The sign-out request of the new interfaces is about 150 bytes. A larger body is not it.
 const signOutBodyLimit = 4096
@@ -111,7 +115,8 @@ func staticVersion() string {
 func (d *door) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /__door/healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
-	mux.HandleFunc("GET /__door/login", d.serveLogin)
+	mux.HandleFunc("GET "+loginPath, d.serveLogin)
+	mux.HandleFunc("GET /__door/login", oldLoginAddress)
 	static, _ := fs.Sub(web, "web")
 	mux.Handle("GET /__door/static/", http.StripPrefix("/__door/", http.FileServerFS(static)))
 	for path, file := range siteIcons {
@@ -229,7 +234,7 @@ func (d *door) createSession(w http.ResponseWriter, r *http.Request) {
 
 func (d *door) logout(w http.ResponseWriter, r *http.Request) {
 	clearSession(w)
-	http.Redirect(w, r, "/__door/login?e=signed-out", http.StatusSeeOther)
+	http.Redirect(w, r, signedOutPage, http.StatusSeeOther)
 }
 
 func clearSession(w http.ResponseWriter) {
@@ -302,7 +307,7 @@ func endDoorSessionOnSignOut(resp *http.Response) error {
 
 // loginWith sends a page request back to the sign-in page with a reason it explains.
 func loginWith(w http.ResponseWriter, r *http.Request, reason string) {
-	http.Redirect(w, r, "/__door/login?e="+reason, http.StatusSeeOther)
+	http.Redirect(w, r, loginPath+"?e="+reason, http.StatusSeeOther)
 }
 
 func isPage(r *http.Request) bool {
@@ -340,7 +345,7 @@ func (d *door) guard(next http.Handler) http.Handler {
 					loginWith(w, r, "session-ended")
 					return
 				}
-				http.Redirect(w, r, "/__door/login", http.StatusSeeOther)
+				http.Redirect(w, r, loginPath, http.StatusSeeOther)
 				return
 			}
 			http.Error(w, "sign in first", http.StatusUnauthorized)
@@ -352,6 +357,20 @@ func (d *door) guard(next http.Handler) http.Handler {
 		}
 		if isOpeningSite(r) {
 			http.Redirect(w, r, startPage(r), http.StatusSeeOther)
+			return
+		}
+		if isPage(r) && isAppSignIn(r.URL.Path) {
+			// The application's own sign-in pages take a password, which is closed. With a door
+			// session the person is signed in to the application again instead.
+			http.Redirect(w, r, "/auth/sso", http.StatusSeeOther)
+			return
+		}
+		if to, ok := englishAddress(r); ok {
+			http.Redirect(w, r, to, http.StatusMovedPermanently)
+			return
+		}
+		if to, ok := phonePage(r); ok {
+			http.Redirect(w, r, to, http.StatusSeeOther)
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(withEmail(r.Context(), email)))
@@ -436,12 +455,12 @@ func (d *door) proxy() http.Handler {
 			case req.URL.Path == "/auth/sso" && (resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden):
 				// Allowed by the door, but the application has no user for this account.
 				log.Printf("no application account: %s", emailFrom(req.Context()))
-				redirectResponse(resp, "/__door/login?e=no-account", true)
+				redirectResponse(resp, loginPath+"?e=no-account", true)
 			case req.URL.Path == "/auth/sso" && isRedirect(resp.StatusCode) && isAppRoot(resp.Header.Get("Location")):
 				// Clients work in the new interface; the old one stays reachable from inside the site.
 				resp.Header.Set("Location", startPage(req))
 			case req.URL.Path == "/auth/sso" && resp.StatusCode >= 500:
-				redirectResponse(resp, "/__door/login?e=app-unavailable", false)
+				redirectResponse(resp, loginPath+"?e=app-unavailable", false)
 			case req.URL.Path == "/api/v1/signout" && req.Method == http.MethodDelete:
 				// Signing out of the application signs out of the door too.
 				resp.Header.Add("Set-Cookie", clearedCookie().String())
@@ -452,7 +471,7 @@ func (d *door) proxy() http.Handler {
 					return err
 				}
 			}
-			return d.addAnalytics(resp)
+			return d.addPageTags(resp)
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			log.Printf("application unreachable: %s %s: %v", r.Method, r.URL.Path, err)
@@ -508,8 +527,7 @@ func isAppRoot(location string) bool {
 // startPage is the new interface that fits the device: the mobile one on phones, the desktop one
 // elsewhere. Without it a phone loads the desktop page and is then sent on to the mobile one.
 func startPage(r *http.Request) string {
-	ua := r.Header.Get("User-Agent")
-	if strings.Contains(ua, "Mobi") || strings.Contains(ua, "Android") {
+	if isPhone(r) {
 		return "/mobile/"
 	}
 	return "/desktop/"
@@ -557,4 +575,60 @@ func (d *door) replaceErrorPage(resp *http.Response) error {
 	resp.Header.Set("Content-Type", "text/html; charset=utf-8")
 	resp.Header.Set("Cache-Control", "no-store")
 	return nil
+}
+
+// oldLoginAddress sends the former sign-in address on to the current one.
+func oldLoginAddress(w http.ResponseWriter, r *http.Request) {
+	to := loginPath
+	if r.URL.RawQuery != "" {
+		to += "?" + r.URL.RawQuery
+	}
+	http.Redirect(w, r, to, http.StatusMovedPermanently)
+}
+
+// isAppSignIn reports the application's own sign-in pages of the new interfaces.
+func isAppSignIn(path string) bool {
+	path = strings.TrimSuffix(path, "/")
+	return path == "/desktop/login" || path == "/mobile/login"
+}
+
+func isPhone(r *http.Request) bool {
+	ua := r.Header.Get("User-Agent")
+	return strings.Contains(ua, "Mobi") || strings.Contains(ua, "Android")
+}
+
+// phonePage is the mobile page a phone gets instead of a desktop one: the desktop interfaces do
+// not fit a phone screen. A case keeps its number; anything else opens the mobile start page.
+func phonePage(r *http.Request) (string, bool) {
+	if !isPage(r) || !isPhone(r) {
+		return "", false
+	}
+	p := r.URL.Path
+	switch {
+	case p == "/":
+		return "/mobile/", true
+	case strings.HasPrefix(p, "/desktop/tickets/"):
+		id := strings.SplitN(strings.TrimPrefix(p, "/desktop/tickets/"), "/", 2)[0]
+		if _, err := strconv.Atoi(id); err == nil {
+			return "/mobile/tickets/" + id, true
+		}
+		return "/mobile/", true
+	case p == "/desktop" || strings.HasPrefix(p, "/desktop/"):
+		return "/mobile/", true
+	}
+	return "", false
+}
+
+// englishAddress moves knowledge base addresses of Zammad's en-us to the installation's English,
+// en, so earlier links keep working.
+func englishAddress(r *http.Request) (string, bool) {
+	p := r.URL.Path
+	if r.Method != http.MethodGet || (p != "/help/en-us" && !strings.HasPrefix(p, "/help/en-us/")) {
+		return "", false
+	}
+	to := "/help/en" + strings.TrimPrefix(p, "/help/en-us")
+	if r.URL.RawQuery != "" {
+		to += "?" + r.URL.RawQuery
+	}
+	return to, true
 }

@@ -79,9 +79,10 @@ func isAppPage(resp *http.Response) bool {
 		resp.Header.Get("Content-Encoding") == ""
 }
 
-// addAnalytics puts the analytics tags into an application page and allows them in its policy.
-func (d *door) addAnalytics(resp *http.Response) error {
-	if !d.analytics.on() || !isAppPage(resp) {
+// addPageTags puts the door's scripts into an application page: the session guard always, and
+// the analytics tags when they are set, which its security policy then allows.
+func (d *door) addPageTags(resp *http.Response) error {
+	if !isAppPage(resp) {
 		return nil
 	}
 	body, err := io.ReadAll(resp.Body)
@@ -90,8 +91,11 @@ func (d *door) addAnalytics(resp *http.Response) error {
 		return err
 	}
 	if i := headEnd(body); i >= 0 {
-		body = append(body[:i:i], append([]byte(d.analytics.tags(d.version)), body[i:]...)...)
-		resp.Header.Set("Content-Security-Policy", d.analytics.allowIn(resp.Header.Get("Content-Security-Policy")))
+		tags := `<script src="/__door/static/session-guard.js?v=` + d.version + `"></script>` + d.analytics.tags(d.version)
+		body = append(body[:i:i], append([]byte(tags), body[i:]...)...)
+		if d.analytics.on() {
+			resp.Header.Set("Content-Security-Policy", d.analytics.allowIn(resp.Header.Get("Content-Security-Policy")))
+		}
 	}
 	resp.Body = io.NopCloser(bytes.NewReader(body))
 	resp.ContentLength = int64(len(body))
