@@ -144,3 +144,54 @@ a[href='#profile/password'],
 a[href='#profile/linked'] {
   display: none;
 }
+
+/* Colours the old interface sets without custom properties. */
+.activity-counter {
+  background: #b4462b; /* text-danger */
+  color: #fbfaf6; /* paper */
+}
+
+.btn--success,
+.btn--primary {
+  background: #00262d; /* teal */
+  color: #fbfaf6; /* paper */
+}
+
+.btn--success:hover,
+.btn--primary:hover {
+  background: #0a3b45; /* teal-700 */
+}
+
+.btn--danger {
+  background: #b4462b; /* text-danger */
+  color: #fbfaf6; /* paper */
+}
+
+.user-menu-icon,
+.icon-plus.user-menu-icon {
+  fill: #abea14; /* lime: an accent on the dark navigation */
+}
+
+small,
+.text-muted {
+  color: #556d72; /* text-caption */
+}
+
+/* One radius on buttons, fields and panels. */
+.btn,
+.form-control,
+input[type='text'],
+input[type='email'],
+input[type='search'],
+input[type='password'],
+input[type='number'],
+input[type='url'],
+input[type='tel'],
+textarea,
+select,
+.search-holder,
+.modal-content,
+.popover,
+.dropdown-menu {
+  border-radius: 6px; /* r */
+}
