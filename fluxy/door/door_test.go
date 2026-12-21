@@ -353,7 +353,7 @@ func TestApplicationUnreachable(t *testing.T) {
 	d := testDoor(t, "http://127.0.0.1:1")
 	h := d.routes()
 	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
-	r := httptest.NewRequest("GET", "/", nil)
+	r := httptest.NewRequest("GET", "/desktop/", nil)
 	r.Header.Set("Accept", "text/html")
 	r.AddCookie(good)
 	w := httptest.NewRecorder()
@@ -432,5 +432,64 @@ func TestSignInPageNamesItsFilesByVersion(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("the page does not reference %s", want)
 		}
+	}
+}
+
+func TestOpeningTheSiteLandsOnTheDevicesInterface(t *testing.T) {
+	asked := ""
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked = r.URL.Path
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	phone := "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36"
+	laptop := "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
+	for _, tc := range []struct{ name, path, ua, referer, want string }{
+		{"phone types the address", "/", phone, "", "/mobile/"},
+		{"laptop types the address", "/", laptop, "", "/desktop/"},
+		{"link from another site", "/", laptop, "https://mail.example.org/", "/desktop/"},
+		{"admin link inside the site", "/", laptop, "https://example.com/desktop/", ""},
+		{"old interface on purpose", "/?admin", laptop, "", ""},
+		{"deep link", "/desktop/tickets/1", phone, "", ""},
+	} {
+		asked = ""
+		r := httptest.NewRequest("GET", tc.path, nil)
+		r.Header.Set("Accept", "text/html")
+		r.Header.Set("User-Agent", tc.ua)
+		if tc.referer != "" {
+			r.Header.Set("Referer", tc.referer)
+		}
+		r.AddCookie(good)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if tc.want == "" {
+			if asked == "" {
+				t.Errorf("%s: not passed to the application (%d %q)", tc.name, w.Code, w.Header().Get("Location"))
+			}
+			continue
+		}
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != tc.want {
+			t.Errorf("%s: got %d %q, want %q", tc.name, w.Code, w.Header().Get("Location"), tc.want)
+		}
+	}
+}
+
+func TestSignInOnAPhoneLandsInTheMobileInterface(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", "/#")
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	r := httptest.NewRequest("GET", "/auth/sso", nil)
+	r.Header.Set("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148")
+	r.AddCookie(&http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))})
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if got := w.Header().Get("Location"); got != "/mobile/" {
+		t.Errorf("Location = %q, want /mobile/", got)
 	}
 }
