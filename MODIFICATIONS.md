@@ -30,6 +30,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-21 | Agents get a "Reply" action on a client's message in a web case when the group has no email address. It opens a public note; Zammad otherwise offers only an internal note there. | `app/frontend/shared/entities/ticket-article/action/plugins/fluxyWebReply.ts` |
 | 2026-12-21 | The loading screen of the new desktop and mobile apps shows the Fluxy mark on Fluxy colors in place of the Zammad bird on black. | `fluxy/addons/views/init/spinner-loading.html.erb`, `config/initializers/fluxy_addon_views.rb` |
 | 2026-12-21 | The mobile app uses the Fluxy font for `font-sans` in place of Fira Sans. | `app/frontend/apps/mobile/styles/custom/fluxy.css` |
+| 2026-12-21 | The mobile app's install manifest (`/mobile/manifest.webmanifest`) is answered by the door with the name "Fluxy Support", short name "Fluxy" and Fluxy colors; the Zammad one says "Zammad". | `fluxy/door/door.go`, `fluxy/door/web/manifest.webmanifest` |
 | 2026-12-18 | Users who sign in through the door do not see the "New desktop BETA UI" notice: the door marks it as read in the browser. | `fluxy/door/web/static/login.js` |
 | 2026-12-18 | The application runs from an image built from this repository instead of the upstream image. | `fluxy/build/`, `fluxy/infra/registry.tf` |
 | 2026-12-21 | Signing out in the new desktop or mobile interface ends the door session too and lands on the door's signed-out page, not on the application's own sign-in page. | `fluxy/door/door.go` |

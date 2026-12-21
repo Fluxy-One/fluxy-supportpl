@@ -493,3 +493,31 @@ func TestSignInOnAPhoneLandsInTheMobileInterface(t *testing.T) {
 		t.Errorf("Location = %q, want /mobile/", got)
 	}
 }
+
+func TestMobileManifestIsFluxys(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("the application was asked for %s", r.URL.Path)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	for _, c := range []*http.Cookie{nil, {Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}} {
+		r := httptest.NewRequest("GET", "/mobile/manifest.webmanifest", nil)
+		if c != nil {
+			r.AddCookie(c)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		var m struct {
+			Name      string `json:"name"`
+			ShortName string `json:"short_name"`
+			StartURL  string `json:"start_url"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &m); err != nil || w.Code != http.StatusOK {
+			t.Fatalf("got %d %q: %v", w.Code, w.Body.String(), err)
+		}
+		if m.Name != "Fluxy Support" || m.ShortName != "Fluxy" || m.StartURL != "/mobile/" {
+			t.Errorf("manifest = %+v", m)
+		}
+	}
+}

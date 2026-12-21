@@ -105,6 +105,7 @@ func (d *door) routes() http.Handler {
 	for path, file := range siteIcons {
 		mux.HandleFunc("GET "+path, serveIcon(file))
 	}
+	mux.HandleFunc("GET /mobile/manifest.webmanifest", serveManifest)
 	mux.HandleFunc("POST /__door/session", d.createSession)
 	mux.HandleFunc("GET /__door/logout", d.logout)
 	mux.Handle("/", d.guard(markGraphQLSignOut(d.proxy())))
@@ -127,6 +128,15 @@ func serveIcon(file string) http.HandlerFunc {
 		w.Header().Set("Cache-Control", "public, max-age=3600")
 		http.ServeFileFS(w, r, web, "web/static/icons/"+file)
 	}
+}
+
+// serveManifest answers the mobile app's install manifest with Fluxy's name and colors; the
+// Zammad one names the app "Zammad".
+func serveManifest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/manifest+json")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	b, _ := web.ReadFile("web/manifest.webmanifest")
+	w.Write(b)
 }
 
 func securityHeaders(next http.Handler) http.Handler {
