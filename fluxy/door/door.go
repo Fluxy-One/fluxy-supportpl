@@ -53,6 +53,7 @@ type door struct {
 	verifier *tokenVerifier
 	tokens   tokenSource
 	login    *template.Template
+	version  string
 	now      func() time.Time
 }
 
@@ -71,8 +72,28 @@ func newDoor(cfg config) (*door, error) {
 		verifier: newTokenVerifier(cfg.firebaseProj),
 		tokens:   newMetadataTokens(cfg.upstream),
 		login:    tpl,
+		version:  staticVersion(),
 		now:      time.Now,
 	}, nil
+}
+
+// staticVersion names the page's own files by their content. The sign-in page adds it to their
+// addresses, so a cache between the door and the browser never pairs a new page with old styles.
+func staticVersion() string {
+	h := sha256.New()
+	fs.WalkDir(web, "web/static", func(path string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		b, err := web.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		h.Write([]byte(path))
+		h.Write(b)
+		return nil
+	})
+	return fmt.Sprintf("%x", h.Sum(nil))[:12]
 }
 
 func (d *door) routes() http.Handler {
@@ -81,10 +102,31 @@ func (d *door) routes() http.Handler {
 	mux.HandleFunc("GET /__door/login", d.serveLogin)
 	static, _ := fs.Sub(web, "web")
 	mux.Handle("GET /__door/static/", http.StripPrefix("/__door/", http.FileServerFS(static)))
+	for path, file := range siteIcons {
+		mux.HandleFunc("GET "+path, serveIcon(file))
+	}
 	mux.HandleFunc("POST /__door/session", d.createSession)
 	mux.HandleFunc("GET /__door/logout", d.logout)
 	mux.Handle("/", d.guard(markGraphQLSignOut(d.proxy())))
 	return securityHeaders(mux)
+}
+
+// siteIcons are the browser and home-screen icons of the whole site. The door answers these paths
+// itself, signed in or not, so the sign-in page and every page of the application show the same icon.
+var siteIcons = map[string]string{
+	"/favicon.ico":                      "favicon.ico",
+	"/favicon.svg":                      "favicon.svg",
+	"/icon-192.png":                     "icon-192.png",
+	"/apple-touch-icon.png":             "apple-touch-icon.png",
+	"/assets/frontend/app-icon-192.png": "icon-192.png",
+	"/assets/frontend/app-icon-512.png": "icon-512.png",
+}
+
+func serveIcon(file string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		http.ServeFileFS(w, r, web, "web/static/icons/"+file)
+	}
 }
 
 func securityHeaders(next http.Handler) http.Handler {
@@ -117,6 +159,7 @@ func (d *door) serveLogin(w http.ResponseWriter, r *http.Request) {
 		"APIKey":     d.cfg.firebaseAPIKey,
 		"AuthDomain": d.cfg.firebaseDomain,
 		"ProjectID":  d.cfg.firebaseProj,
+		"V":          d.version,
 	})
 	if err != nil {
 		log.Printf("login page: %v", err)

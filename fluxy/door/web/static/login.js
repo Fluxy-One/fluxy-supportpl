@@ -13,11 +13,12 @@ const label = document.getElementById("signin-label");
 const spinner = document.getElementById("spinner");
 const notice = document.getElementById("notice");
 const noticeText = document.getElementById("notice-text");
+const denied = document.getElementById("denied");
 
 const TEXT = {
   idle: "Sign in with Google",
   busy: "Signing in…",
-  opening: "Opening your cases…",
+  opening: "Opening Fluxy Support…",
   slow: "The first sign-in of the day can take up to a minute.",
   closed: "The sign-in window was closed. Try again when you are ready.",
   blocked: "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
@@ -27,7 +28,6 @@ const TEXT = {
   disabled: `This Google account is blocked for sign-in. Write to ${CONTACT}.`,
   storage: "Your browser blocks what sign-in needs: pop-ups, cookies or storage for this site. Allow them or use another browser.",
   timeout: "Google did not answer in time. Try again.",
-  denied: `This Google account has no access to Fluxy Support. To request access, write to ${CONTACT}.`,
   expired: "Your sign-in expired. Try again.",
   badRequest: "Sign-in failed. Reload the page and try again.",
   failed: `Sign-in failed. Try again. If it keeps happening, write to ${CONTACT}.`,
@@ -50,9 +50,22 @@ function show(text, kind) {
     const a = document.createElement("a");
     a.href = `mailto:${CONTACT}`;
     a.textContent = CONTACT;
-    noticeText.append(a, after);
+    // The full stop stays on the same line as the address.
+    const together = document.createElement("span");
+    together.className = "nb";
+    together.append(a, after.slice(0, 1));
+    noticeText.append(together, after.slice(1));
   }
+  noticeText.hidden = false;
+  denied.hidden = true;
   notice.className = "notice" + (kind === "error" ? " error" : "");
+  notice.hidden = false;
+}
+
+function showDenied() {
+  noticeText.hidden = true;
+  denied.hidden = false;
+  notice.className = "notice error";
   notice.hidden = false;
 }
 
@@ -139,15 +152,14 @@ if (!auth) {
         window.location.assign("/auth/sso");
         return;
       }
-      if (res.status === 403) show(TEXT.denied, "error");
+      if (res.status === 403) showDenied();
       else if (res.status === 401) show(TEXT.expired, "error");
       else if (res.status === 400) show(TEXT.badRequest, "error");
       else if (res.status === 429) show(TEXT.tooMany, "error");
       else show(TEXT.failed, "error");
     } catch (e) {
       const message = e && e.code ? firebaseMessage(e.code) : (e instanceof TypeError ? TEXT.network : TEXT.failed);
-      if (message !== TEXT.closed) show(message, "error");
-      else show(message, "info");
+      show(message, "error");
     }
     busy(false, TEXT.idle);
   });

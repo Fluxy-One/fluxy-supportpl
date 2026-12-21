@@ -396,3 +396,41 @@ func TestSignInLandsInNewInterface(t *testing.T) {
 		}
 	}
 }
+
+func TestSiteIconsAreTheDoorsOwn(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("the application was asked for %s", r.URL.Path)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+	for path := range siteIcons {
+		for _, c := range []*http.Cookie{nil, good} {
+			r := httptest.NewRequest("GET", path, nil)
+			if c != nil {
+				r.AddCookie(c)
+			}
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != http.StatusOK || w.Body.Len() == 0 {
+				t.Errorf("%s (signed in: %v): got %d, %d bytes", path, c != nil, w.Code, w.Body.Len())
+			}
+		}
+	}
+}
+
+func TestSignInPageNamesItsFilesByVersion(t *testing.T) {
+	d := testDoor(t, "http://127.0.0.1:1")
+	w := httptest.NewRecorder()
+	d.routes().ServeHTTP(w, httptest.NewRequest("GET", "/__door/login", nil))
+	body := w.Body.String()
+	if len(d.version) != 12 {
+		t.Fatalf("version = %q", d.version)
+	}
+	for _, want := range []string{"login.css?v=" + d.version, "login.js?v=" + d.version, "favicon.svg?v=" + d.version} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the page does not reference %s", want)
+		}
+	}
+}
