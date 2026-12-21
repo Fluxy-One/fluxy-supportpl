@@ -407,3 +407,45 @@ body small,
 .icon-marker {
   fill: #8898aa; /* dpp-ink-4: an icon, not text */
 }
+
+/* Dialogs: a navy dim behind them, a hairline and the dialog shadow (dpp-sh-3). */
+:root,
+[data-theme='dark'] {
+  --interactive-primary: #166534; /* dpp-action-deep */
+}
+
+.modal-backdrop {
+  background-color: #0a2540; /* dpp-ink-1, dimmed by the backdrop's own opacity */
+}
+
+.modal-content {
+  border: 1px solid #e3e8ee; /* dpp-line */
+  box-shadow: 0 4px 12px rgba(10, 37, 64, 0.06), 0 2px 4px rgba(10, 37, 64, 0.04); /* dpp-sh-3 */
+}
+
+/* Fields are white with a stronger border, as a control that must read as interactive at rest. */
+#app .form-control,
+.modal .form-control {
+  background-color: #ffffff; /* dpp-bg-1 */
+  border: 1px solid #d5dce4; /* dpp-border-strong */
+}
+
+#app .form-control .form-control,
+.modal .form-control .form-control {
+  border: 0;
+  background: transparent;
+}
+
+/* Text buttons are links: no fill, deep green label. */
+.btn--text,
+.btn--text.btn--primary,
+.btn--text.btn--success,
+.btn--text.btn--create {
+  background: transparent;
+  color: #166534; /* dpp-action-deep */
+}
+
+.btn--text.btn--danger {
+  background: transparent;
+  color: #b91c1c; /* dpp-crit-hover */
+}
