@@ -173,3 +173,21 @@ svg > use[href$='#icon-web'],
 [class~='bg-blue-highlight'] {
   --color-blue: #166534; /* dpp-action-deep */
 }
+
+/* More contrast: avatars and fills that carry white text in the darker green; the danger label on
+   its tint in the darker red; a header action ("Create", "Save") is an action, so it is green, not
+   Zammad's yellow. */
+:root {
+  --color-green: #15803d; /* dpp-action-hover */
+  --color-red-bright: #b91c1c; /* dpp-crit-hover */
+}
+
+button[class~='text-yellow'],
+a[class~='text-yellow'] {
+  --color-yellow: #166534; /* dpp-action-deep */
+}
+
+/* Bottom sheets and dialogs dim the page in navy, not Zammad's grey. */
+div.window.fixed {
+  background: rgba(10, 37, 64, 0.67); /* dpp-ink-1 at 67 % */
+}
