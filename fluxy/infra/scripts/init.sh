@@ -18,6 +18,7 @@ bundle exec rails r '
   end
 
   Setting.set(%q(fqdn), ENV.fetch(%q(ZAMMAD_FQDN)))
+  Setting.set(%q(alternative_fqdn), ENV.fetch(%q(ZAMMAD_ALTERNATIVE_FQDN), %q()))
   Setting.set(%q(http_type), %q(https))
 
   # People sign in with Google at the door; the door tells the application who they are.
