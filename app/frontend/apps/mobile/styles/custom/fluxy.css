@@ -130,3 +130,22 @@ svg > use[href$='#icon-web'],
 .icon-web > use {
   display: none;
 }
+
+/* Messages are cards, not coloured bubbles: the other side white with a hairline, one's own side on
+   the palest green. Zammad's classes "Agent" and "Customer" name the side. */
+.Agent.bg-white {
+  --color-white: #ffffff; /* dpp-bg-1 */
+  --color-black: #0a2540; /* dpp-ink-1 */
+  background-color: #ffffff; /* dpp-bg-1 */
+  border-color: #e3e8ee; /* dpp-line */
+  color: #0a2540; /* dpp-ink-1 */
+}
+
+.Customer.bg-blue {
+  --color-blue: #f0fdf4; /* dpp-action-tint-soft */
+  --color-white: #0a2540; /* dpp-ink-1 */
+  --color-black: #0a2540; /* dpp-ink-1 */
+  background-color: #f0fdf4; /* dpp-action-tint-soft */
+  border-color: #bbf7d0; /* dpp-action-200 */
+  color: #0a2540; /* dpp-ink-1 */
+}

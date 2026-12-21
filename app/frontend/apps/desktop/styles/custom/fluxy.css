@@ -244,3 +244,12 @@ textarea:focus,
 .form-group.form-group-mark-dirty > .formkit-outer[data-dirty] > .formkit-block > .formkit-wrapper > .formkit-inner::before {
   background: #f59e0b; /* dpp-attn */
 }
+
+/* The active item of a sidebar list (navigation, overviews): green label on the palest green, not a
+   solid fill. Zammad sets the fill with an important utility, so the colours are renamed on the item. */
+aside a[class~='bg-blue-800!'],
+aside a[class~='bg-blue-800'] {
+  --color-blue-800: #f0fdf4; /* dpp-sb-active-bg */
+  --color-blue-900: #f0fdf4; /* dpp-sb-active-bg */
+  --color-white: #16a34a; /* dpp-sb-active-text */
+}

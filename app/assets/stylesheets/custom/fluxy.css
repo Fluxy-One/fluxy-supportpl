@@ -327,3 +327,11 @@ svg > use[href$='#icon-web'],
 .tabs:has(> .tab:only-child) {
   display: none;
 }
+
+/* The active item of a settings list: green label on the palest green, as in the navigation. */
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:hover,
+.nav-pills > li.active > a:focus {
+  background: #f0fdf4; /* dpp-sb-active-bg */
+  color: #16a34a; /* dpp-sb-active-text */
+}
