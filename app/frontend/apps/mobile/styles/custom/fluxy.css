@@ -1,8 +1,6 @@
 /* Copyright (C) 2026 SIA Fluxy One */
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-/* Fluxy skin for the mobile app: the app is dark only, so its greys become deep teal. */
-
 @font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
 @font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('./fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
@@ -10,34 +8,83 @@
 @font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
 @font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
 
+/* Fluxy skin for the mobile app: Fluxy Design System (Website) tokens, light theme only.
+   Zammad's mobile app is drawn dark: its palette is inverted here, so "black" is the paper the
+   page sits on and "white" is the teal ink. Every colour is a design-system token, named in the comment. */
 :root {
   --font-sans: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: Lato, ui-monospace, monospace;
 
-  --color-black: #021f25;
-  --color-black-full: #00161a;
+  --color-black: #fbfaf6; /* paper */
+  --color-black-full: #00262d; /* ink */
+  --color-white: #00262d; /* ink */
 
-  --color-gray: #9fb3b5;
-  --color-gray-100: #d9e4e3;
-  --color-normal: #d9e4e3;
-  --color-gray-150: #e2ebea;
-  --color-gray-200: #4c6a70;
-  --color-gray-300: #1b4850;
-  --color-gray-400: #0d353d;
-  --color-gray-500: #082d34;
-  --color-gray-600: #062a30;
+  --color-gray: #556d72; /* text-caption */
+  --color-gray-100: #1f4249; /* text-body */
+  --color-normal: #1f4249; /* text-body */
+  --color-gray-150: #37545a; /* text-secondary */
+  --color-gray-200: #a9b6b8; /* ink-30 */
+  --color-gray-300: #d8d3c4; /* hair-strong */
+  --color-gray-400: #f5f3eb; /* paper-2 */
+  --color-gray-500: #fffefb; /* surface-card */
+  --color-gray-600: #fffefb; /* surface-card */
+  --color-gray-700: #fffefb; /* surface-card */
+  --color-gray-highlight: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
+  --color-gray-light: rgba(0, 38, 45, 0.5); /* bg-ink-a5 */
 
-  --color-gray-highlight: #9fb3b526;
-  --color-gray-light: #00262d99;
+  --color-blue: #00262d; /* teal */
+  --color-blue-dark: #0a3b45; /* teal-700 */
+  --color-blue-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
 
-  --color-blue: #3fa3b3;
-  --color-blue-dark: #00262d;
-  --color-blue-highlight: #3fa3b319;
+  --color-yellow: #fbb43c; /* amber */
+  --color-yellow-highlight: #fdebc9; /* amber-soft */
+  --color-yellow-inactive: #6b4a08; /* amber-ink */
+
+  --color-red: #b4462b; /* text-danger */
+  --color-red-bright: #b4462b; /* text-danger */
+  --color-red-highlight: rgba(0, 38, 45, 0.04); /* bg-ink-a04; the system has no danger tint (designer list) */
+  --color-red-dark: rgba(0, 38, 45, 0.04); /* bg-ink-a04; the system has no danger tint (designer list) */
+
+  --color-green: #166534; /* text-positive */
+  --color-green-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+
+  --color-orange: #fbb43c; /* amber */
+  --color-pink: #b4462b; /* text-danger */
+  --color-pink-bright: #b4462b; /* text-danger */
 }
 
 /* The page layout sets the font on body and html in an inline style; :root raises specificity above it. */
 :root,
 :root body {
   font-family: var(--font-sans);
+  background-color: #fbfaf6; /* paper */
+  color: #00262d; /* ink */
+}
+
+/* The mobile app's Tailwind theme names Fira Sans for font-sans; the skin replaces it. */
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+/* After the inversion, text set "white" on a teal fill would be teal: on teal it is paper. */
+.bg-blue,
+.bg-blue.text-white,
+.bg-blue .text-white,
+[class*='formkit-variant-primary:bg-blue'][data-variant='primary'] {
+  color: #fbfaf6; /* paper */
+}
+
+/* Text set "black" on amber would be paper: on amber it is ink. */
+.bg-yellow.text-black,
+.bg-yellow .text-black,
+[class*='formkit-variant-submit:bg-yellow'][data-variant='submit'] {
+  color: #00262d; /* ink */
+}
+
+/* Autofilled inputs keep ink text on the light ground. */
+:-webkit-autofill {
+  -webkit-text-fill-color: #00262d;
+  caret-color: #00262d;
 }
 
 svg.icon:has(> use[href='#icon-logo']) {
@@ -46,9 +93,4 @@ svg.icon:has(> use[href='#icon-logo']) {
 
 svg.icon > use[href='#icon-logo'] {
   display: none;
-}
-
-/* The mobile app's Tailwind theme names Fira Sans for font-sans; the skin replaces it. */
-.font-sans {
-  font-family: var(--font-sans);
 }
