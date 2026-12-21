@@ -23,8 +23,14 @@ export const addonWeaveRules = [
   },
   {
     // The reply dialog on a phone has two ways out with the same text kept: "Done" closes it and
-    // keeps the draft, "Save" sends it. People read "Done" as sending; only "Save" stays.
+    // keeps the draft, "Save" sends it. People read "Done" as sending; only "Save" stays. The slot
+    // keeps an empty element: an empty slot falls back to the dialog's own "Done" button.
     target: 'apps/mobile/pages/ticket/components/TicketDetailView/ArticleReplyDialog.vue',
-    template: [{ match: { component: 'CommonButton', attr: { name: 'variant', value: 'primary' } }, remove: true }],
+    template: [
+      {
+        match: { component: 'CommonButton', attr: { name: 'variant', value: 'primary' } },
+        replace: '<span aria-hidden="true" />',
+      },
+    ],
   },
 ]
