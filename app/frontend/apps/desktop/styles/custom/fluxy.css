@@ -4,14 +4,14 @@
 /* Fluxy skin for the desktop app: Fluxy Design System (Website) tokens, light theme only.
    Every colour below is a token of the design system; the token name is in the comment. */
 
-@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('./fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('./fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('./fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('./fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('./fonts/fraunces-roman.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2026; }
-@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('./fonts/fraunces-roman-ext.woff2') format('woff2'); unicode-range: U+0100-017E, U+0218-021B, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Lato; font-weight: 400; font-display: block; src: url('/fluxy/fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 700; font-display: block; src: url('/fluxy/fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 900; font-display: block; src: url('/fluxy/fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2026; }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: block; src: url('/fluxy/fonts/fraunces-roman-ext.woff2') format('woff2'); unicode-range: U+0100-017E, U+0218-021B, U+1E00-1EFF; }
 
 :root {
   --font-sans: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -227,4 +227,18 @@ button[class*='focus:active:scale-[95%]']:focus-visible {
   button[class*='focus:active:scale-[95%]']:hover:not(:disabled) {
     transform: none;
   }
+}
+
+/* Internal notes: a solid amber frame, not Zammad's stripes. */
+.bg-stripes {
+  outline-color: #fbb43c;
+}
+.bg-stripes::before {
+  background-image: none;
+  background-color: #fdebc9;
+}
+
+/* A changed field is marked by a solid amber bar, not stripes. */
+.form-group.form-group-mark-dirty > .formkit-outer[data-dirty] > .formkit-block > .formkit-wrapper > .formkit-inner::before {
+  background: #fbb43c;
 }
