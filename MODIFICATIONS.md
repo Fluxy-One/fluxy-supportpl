@@ -31,6 +31,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-21 | The loading screen of the new desktop and mobile apps shows the Fluxy mark on Fluxy colors in place of the Zammad bird on black. | `fluxy/addons/views/init/spinner-loading.html.erb`, `config/initializers/fluxy_addon_views.rb` |
 | 2026-12-21 | The mobile app uses the Fluxy font for `font-sans` in place of Fira Sans. | `app/frontend/apps/mobile/styles/custom/fluxy.css` |
 | 2026-12-21 | The platform has a light theme only. The desktop app's theme is held at light from the loading screen on and its appearance choice is hidden; the mobile app, drawn dark by Zammad, has its palette inverted to the light design system. Colours, radius, shadows and fonts follow the Fluxy Design System (Website). | `fluxy/addons/views/init/spinner-loading.html.erb`, `app/frontend/apps/desktop/styles/custom/fluxy.css`, `app/frontend/apps/mobile/styles/custom/fluxy.css` |
+| 2026-12-21 | The old interface (agents and administration) uses the Fluxy Design System colours, Lato and Fraunces, and the Fluxy mark in place of the bird; its dark theme shows the same light values. | `app/assets/stylesheets/custom/fluxy.css`, `public/fluxy/fonts/` |
 | 2026-12-21 | The mobile app's install manifest (`/mobile/manifest.webmanifest`) is answered by the door with the name "Fluxy Support", short name "Fluxy" and Fluxy colors; the Zammad one says "Zammad". | `fluxy/door/door.go`, `fluxy/door/web/manifest.webmanifest` |
 | 2026-12-18 | Users who sign in through the door do not see the "New desktop BETA UI" notice: the door marks it as read in the browser. | `fluxy/door/web/static/login.js` |
 | 2026-12-18 | The application runs from an image built from this repository instead of the upstream image. | `fluxy/build/`, `fluxy/infra/registry.tf` |
@@ -52,6 +53,7 @@ Added files do not need a row each. They live in these places:
 | 2026-12-18 | `app/frontend/apps/desktop/styles/custom/fluxy.css`, `fonts/`, `fluxy-mark.svg`; the same in `app/frontend/apps/mobile/styles/custom/` | The Fluxy skin and its fonts (SIL Open Font License, files included). |
 | 2026-12-21 | `app/frontend/shared/entities/ticket-article/action/plugins/fluxyWebReply.ts` and its test | Reply to a client in a web case. |
 | 2026-12-21 | `fluxy/addons/views/`, `config/initializers/fluxy_addon_views.rb` | Templates that take the place of Zammad templates at the same path. |
+| 2026-12-21 | `app/assets/stylesheets/custom/fluxy.css`, `public/fluxy/fonts/` | Skin of the old interface and the fonts it loads (SIL Open Font License, files included). |
 
 ## Base updates
 

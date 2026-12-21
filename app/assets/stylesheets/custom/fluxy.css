@@ -1,0 +1,146 @@
+/* Copyright (C) 2026 SIA Fluxy One */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+/* Fluxy skin for the old interface (agents and administration): Fluxy Design System (Website) tokens,
+   light theme only. The old interface reads its colours from these custom properties; the dark theme
+   gets the same light values, so a saved dark preference still shows light. */
+
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('/fluxy/fonts/lato-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url('/fluxy/fonts/lato-ext-400.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('/fluxy/fonts/lato-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url('/fluxy/fonts/lato-ext-700.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('/fluxy/fonts/lato-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Lato; font-weight: 900; font-display: swap; src: url('/fluxy/fonts/lato-ext-900.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('/fluxy/fonts/fraunces-roman.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2026; }
+@font-face { font-family: Fraunces; font-weight: 100 900; font-display: swap; src: url('/fluxy/fonts/fraunces-roman-ext.woff2') format('woff2'); unicode-range: U+0100-017E, U+0218-021B, U+1E00-1EFF; }
+
+:root,
+[data-theme='dark'] {
+  color-scheme: light;
+  --button-action-color: #7a8c90; /* ink-50 */
+  --button-background: #fffefb; /* surface-card */
+  --button-background-active: #f5f3eb; /* paper-2 */
+  --button-active: #00262d; /* teal */
+  --button-active-active: #0a3b45; /* teal-700 */
+  --button-primary-text: #fbfaf6; /* paper */
+  --button-primary-background: #00262d; /* teal */
+  --button-primary-background-active: #0a3b45; /* teal-700 */
+  --header-primary: #00262d; /* text-heading */
+  --header-secondary: #556d72; /* text-caption */
+  --text-normal: #1f4249; /* text-body */
+  --text-muted: #556d72; /* text-caption */
+  --text-muted-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --text-muted-alt: #7a8c90; /* ink-50 */
+  --text-link: #00262d; /* teal */
+  --text-inverted: #fbfaf6; /* paper */
+  --text-active: #fbfaf6; /* paper */
+  --text-nav: #00262d; /* teal */
+  --text-button-primary: #00262d; /* teal */
+  --text-button-primary-active: #0a3b45; /* teal-700 */
+  --text-button-secondary: #7a8c90; /* ink-50 */
+  --nav-icon: #7a8c90; /* ink-50 */
+  --highlight: #00262d; /* teal */
+  --interactive-primary: #00262d; /* teal */
+  --interactive-muted: #a9b6b8; /* ink-30 */
+  --interactive-muted-active: #a9b6b8; /* ink-30 */
+  --interactive-muted-alt: #d8d3c4; /* hair-strong */
+  --interactive-muted-alt-selected: #37545a; /* text-secondary */
+  --background-primary: #fbfaf6; /* paper */
+  --background-primary-alt: #f5f3eb; /* paper-2 */
+  --background-secondary: #fffefb; /* surface-card */
+  --background-secondary-hover: #f5f3eb; /* paper-2 */
+  --background-tertiary: #00262d; /* teal */
+  --background-quaternary: #073b40; /* teal2 */
+  --background-quaternary-alt: #f5f3eb; /* paper-2 */
+  --background-popover: #fffefb; /* surface-card */
+  --background-active: #00262d; /* teal */
+  --background-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --background-article-meta: #fbfaf6; /* paper */
+  --background-article-customer: #f5f3eb; /* paper-2 */
+  --background-article-customer-meta: #fbfaf6; /* paper */
+  --background-modifier-accent: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
+  --background-modifier-accent-light: rgba(0, 38, 45, 0.03); /* bg-ink-a03 */
+  --background-modifier-accent-dark: rgba(0, 38, 45, 0.2); /* bg-ink-a2 */
+  --background-modifier-lighter: rgba(251, 250, 246, 0.06); /* bg-paper-a06 */
+  --background-modifier-border: rgba(0, 38, 45, 0.1); /* bg-ink-a1 */
+  --background-modifier-hover: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
+  --backdrop-clue-start: rgba(171, 234, 20, 0.11); /* bg-lime-a11 */
+  --backdrop-clue-end: rgba(171, 234, 20, 0.55); /* bg-lime-a55 */
+  --border: #e7e3d8; /* hair */
+  --border-alt: #d8d3c4; /* hair-strong */
+  --border-highlight: #00262d; /* teal */
+  --border-internal: #fbb43c; /* amber */
+  --border-internal-stripe: #fdebc9; /* amber-soft */
+  --border-article-customer: #e7e3d8; /* hair */
+  --border-article-customer-selected: #d8d3c4; /* hair-strong */
+  --shadow-highlight: rgba(171, 234, 20, 0.2); /* bg-lime-a2 */
+  --supergood-color: #166534; /* text-positive */
+  --good-color: #166534; /* text-positive */
+  --ok-color: #fbb43c; /* amber */
+  --bad-color: #fbb43c; /* amber */
+  --superbad-color: #b4462b; /* text-danger */
+  --ghost-color: #a9b6b8; /* ink-30 */
+  --danger-color: #b4462b; /* text-danger */
+  --pending-color: #37545a; /* text-secondary */
+  --elevation-stroke: 0 1px #e7e3d8; /* hair */
+  --elevation-low: 0 1px 2px rgba(0, 38, 45, 0.05), 0 4px 16px rgba(0, 38, 45, 0.06); /* shadow-card */
+  --elevation-high: 0 2px 4px rgba(0, 38, 45, 0.06), 0 12px 32px rgba(0, 38, 45, 0.1); /* shadow-raised */
+  --highlighter-yellow: #fdebc9; /* amber-soft */
+  --highlighter-green: rgba(171, 234, 20, 0.35); /* bg-lime-a35 */
+  --highlighter-blue: #e7eefb; /* bg-info-tint */
+  --highlighter-pink: #fdebc9; /* amber-soft */
+  --highlighter-purple: #e7eefb; /* bg-info-tint */
+  --file-icon-background: #fffefb; /* surface-card */
+  --file-icon-color: #d8d3c4; /* hair-strong */
+  --tag-text: #37545a; /* text-secondary */
+  --tag-background: #f5f3eb; /* paper-2 */
+  --fullscreen-background: #00262d; /* teal */
+  --fullscreen-text: rgba(251, 250, 246, 0.68); /* text-on-dark-secondary */
+  --fullscreen-text-link: #fbfaf6; /* paper */
+  --fullscreen-text-muted: rgba(251, 250, 246, 0.56); /* text-on-dark-caption */
+  --menu-text: rgba(251, 250, 246, 0.68); /* text-on-dark-secondary */
+  --menu-text-active: #fbfaf6; /* paper */
+  --menu-text-open: #fbfaf6; /* paper */
+  --menu-text-closed: #fbfaf6; /* paper */
+  --menu-text-escalating: #fbfaf6; /* paper */
+  --menu-background-active: #0a3b45; /* teal-700 */
+  --menu-icon: rgba(251, 250, 246, 0.56); /* text-on-dark-caption */
+  --menu-icon-secondary: rgba(251, 250, 246, 0.56); /* text-on-dark-caption */
+  --menu-icon-secondary-hover-background: #fbfaf6; /* paper */
+  --menu-switch-background: #00262d; /* teal */
+  --menu-switch-pointer: #073b40; /* teal2 */
+  --menu-switch-pointer-active: #fbfaf6; /* paper */
+  --menu-background-primary: #073b40; /* teal2 */
+  --menu-background-primary-hover: rgba(251, 250, 246, 0.06); /* bg-paper-a06 */
+  --menu-background-secondary: #00262d; /* teal */
+  --menu-close-tab-background: #00262d; /* teal */
+  --ai-assist-blue: #00262d; /* teal */
+  --ai-assist-pink: #abea14; /* lime */
+  --table-border: #d8d3c4; /* hair-strong */
+  --table-header-background: rgba(0, 38, 45, 0.04); /* bg-ink-a04 */
+}
+
+body {
+  font-family: Lato, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1 {
+  font-family: Fraunces, Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+}
+
+/* The navigation shows Zammad's bird from an icon sprite; the Fluxy mark replaces it. */
+.icon-logo {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%226%22%20fill%3D%22%2300262D%22%20stroke%3D%22%23548890%22%20stroke-width%3D%222%22/%3E%3Cg%20fill%3D%22%23ABEA14%22%20transform%3D%22translate%2810.500%205.000%29%20scale%280.11224%29%22%3E%3Cpath%20d%3D%22M98%20146.998L49%20196H0V146.998L49%2098H98V146.998Z%22/%3E%3Cpath%20d%3D%22M97.3241%2049L48.6645%2098H0V49L48.6645%200H97.3241V49Z%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.icon-logo > use {
+  display: none;
+}
+
+/* Light theme only, and sign-in through Google only: these profile pages have nothing to offer here. */
+a[href='#profile/appearance'],
+a[href='#profile/password'],
+a[href='#profile/linked'] {
+  display: none;
+}

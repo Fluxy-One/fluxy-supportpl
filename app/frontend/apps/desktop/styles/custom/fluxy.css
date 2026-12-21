@@ -157,7 +157,11 @@ svg.icon > use[href='#icon-logo'] {
   display: none;
 }
 
-/* Light theme only: the appearance choice is not offered. */
-a[href$='/personal-setting/appearance'] {
+/* Light theme only, and sign-in through Google only: the appearance, password, two-factor and
+   linked-account pages have nothing to offer here. */
+a[href$='/personal-setting/appearance'],
+a[href$='/personal-setting/password'],
+a[href$='/personal-setting/two-factor-auth'],
+a[href$='/personal-setting/linked-accounts'] {
   display: none;
 }
