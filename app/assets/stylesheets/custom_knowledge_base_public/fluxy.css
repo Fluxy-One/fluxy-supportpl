@@ -82,10 +82,30 @@ h4 {
 }
 
 .language-banner,
-.not-published-note,
-.topbar {
+.not-published-note {
   background: #fdebc9; /* amber-soft */
   color: #6b4a08; /* amber-ink */
+}
+
+/* The editor's bar above the page: Zammad colours it by state; here it is the dark teal band,
+   with the state told by its text and a lime mark for published. */
+.topbar,
+.topbar[data-color] {
+  background: #00262d; /* teal */
+  color: #fbfaf6; /* paper */
+}
+
+.topbar[data-color='green'] {
+  box-shadow: inset 4px 0 0 #abea14; /* lime */
+}
+
+.topbar[data-color='yellow'],
+.topbar[data-color='grey'] {
+  box-shadow: inset 4px 0 0 #fbb43c; /* amber */
+}
+
+.topbar[data-color='red'] {
+  box-shadow: inset 4px 0 0 #b4462b; /* text-danger */
 }
 
 /* One hover language: a button rises by lift and takes one shadow; focus shows the ring. */
