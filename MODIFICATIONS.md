@@ -58,6 +58,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-22 | The sidebar of the new desktop app has a "Dashboard" entry for agents that leads to the dashboard of the old interface. | `app/frontend/shared/addons/fluxy-navigation/fluxy-navigation.weave.mjs` |
 | 2026-12-22 | Markdown pasted into a knowledge base answer becomes formatted text. HTML in it stays text; links go to the web, to mail or to this site only; a picture by address becomes a link. | `app/frontend/shared/addons/fluxy-markdown/` |
 | 2026-12-22 | A knowledge base answer with a key, a password or a foreign mail address in its title or text is not saved, in any interface and over the API; the author sees what was found and where. | `lib/fluxy/secret_scan.rb`, `config/initializers/fluxy_secret_scan.rb` |
+| 2026-12-22 | The waiting request of the old interface (`message_receive`) does not store the session when its user changed in the meantime. Zammad stores it and so undoes the switch to another user. | `config/initializers/fluxy_long_polling_session.rb` |
 
 ## Files added by Fluxy
 
