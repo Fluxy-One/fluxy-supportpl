@@ -31,6 +31,14 @@ describe('reply to a client in a web case', () => {
     expect(createTestArticleActions(ticket, article).find((a) => a.name === 'fluxy-web-reply')).toBeDefined()
   })
 
+  it('is left to the reply under the conversation on the desktop', () => {
+    setupView('agent')
+    const { ticket, article } = webCase()
+    expect(
+      createTestArticleActions(ticket, article, 'desktop').find((a) => a.name === 'fluxy-web-reply'),
+    ).toBeUndefined()
+  })
+
   it('is not offered on an agent message', () => {
     setupView('agent')
     const { ticket, article } = webCase()
