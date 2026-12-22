@@ -7,11 +7,11 @@
 
 :root {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, "Liberation Sans", "Noto Sans", system-ui, sans-serif; /* dpp-font-sans, v1.76 */
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Liberation Sans', 'Noto Sans', system-ui, sans-serif; /* dpp-font-sans, v1.76 */
   --font-mono:
-    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Roboto Mono",
-    "Liberation Mono", "Noto Sans Mono", monospace; /* dpp-font-mono, v1.76 */
+    ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Roboto Mono', 'Liberation Mono',
+    'Noto Sans Mono', monospace; /* dpp-font-mono, v1.76 */
 
   --radius-xs: 4px; /* dpp-r-sm */
   --radius-sm: 4px; /* dpp-r-sm */
@@ -23,25 +23,16 @@
 
   --shadow-xs: 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-1 */
   --shadow-sm: 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-1 */
-  --shadow:
-    0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
-  --shadow-md:
-    0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
-  --shadow-lg:
-    0 4px 12px rgba(10, 37, 64, 0.06), 0 2px 4px rgba(10, 37, 64, 0.04); /* dpp-sh-3 */
+  --shadow: 0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
+  --shadow-md: 0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
+  --shadow-lg: 0 4px 12px rgba(10, 37, 64, 0.06), 0 2px 4px rgba(10, 37, 64, 0.04); /* dpp-sh-3 */
   --shadow-xl:
-    0 18px 40px -12px rgba(10, 37, 64, 0.18),
-    0 4px 8px -4px rgba(10, 37, 64, 0.06); /* dpp-sh-pop */
+    0 18px 40px -12px rgba(10, 37, 64, 0.18), 0 4px 8px -4px rgba(10, 37, 64, 0.06); /* dpp-sh-pop */
 
   --color-black: #0a2540; /* dpp-ink-1 */
   --color-white: #ffffff; /* dpp-bg-1 */
   --color-alpha-800: rgba(10, 37, 64, 0.1); /* dpp-ink-1 at 10 % */
-  --color-alpha-900: rgba(
-    10,
-    37,
-    64,
-    0.67
-  ); /* dpp-ink-1 at 67 %, the dialog backdrop */
+  --color-alpha-900: rgba(10, 37, 64, 0.67); /* dpp-ink-1 at 67 %, the dialog backdrop */
 
   /* Zammad's blue is its action colour: here it is the platform's action green. */
   --color-blue-50: #f6f8fa; /* dpp-bg-3 */
@@ -181,31 +172,31 @@ h1 {
 }
 
 /* The app draws Zammad's bird from an icon sprite; the Fluxy mark replaces it without touching the sprite. */
-svg.icon:has(> use[href="#icon-logo"]) {
-  background: url("./fluxy-mark.svg") center / contain no-repeat;
+svg.icon:has(> use[href='#icon-logo']) {
+  background: url('./fluxy-mark.svg') center / contain no-repeat;
 }
 
-svg.icon > use[href="#icon-logo"] {
+svg.icon > use[href='#icon-logo'] {
   display: none;
 }
 
 /* Light theme only, and sign-in through Google only: the appearance, password, two-factor and
    linked-account pages have nothing to offer here. */
-a[href$="/personal-setting/appearance"],
-a[href$="/personal-setting/password"],
-a[href$="/personal-setting/two-factor-auth"],
-a[href$="/personal-setting/linked-accounts"] {
+a[href$='/personal-setting/appearance'],
+a[href$='/personal-setting/password'],
+a[href$='/personal-setting/two-factor-auth'],
+a[href$='/personal-setting/linked-accounts'] {
   display: none;
 }
 
 /* The floating toolbar sets its own 12px radius inline; the system has one radius. */
-[class~="[--toolbar-radius:0.75rem]"] {
+[class~='[--toolbar-radius:0.75rem]'] {
   --toolbar-radius: 6px; /* r */
 }
 
 /* Links to Zammad's own sites (translation platform, documentation) do not belong on a Fluxy surface. */
-a[href*="zammad.org"],
-a[href*="zammad.com"] {
+a[href*='zammad.org'],
+a[href*='zammad.com'] {
   display: none;
 }
 
@@ -220,7 +211,7 @@ button.bg-yellow-300.text-black:hover:not(:disabled) {
 }
 
 /* Hover is a colour change only: no lift, no glow, nothing scales. */
-button[class*="focus:active:scale-[95%]"]:active {
+button[class*='focus:active:scale-[95%]']:active {
   transform: none;
 }
 
@@ -231,7 +222,7 @@ button[class*="focus:active:scale-[95%]"]:active {
 
 input:focus,
 textarea:focus,
-[contenteditable="true"]:focus {
+[contenteditable='true']:focus {
   border-color: #3f73da; /* dpp-border-focus */
 }
 
@@ -256,8 +247,8 @@ textarea:focus,
 
 /* The active item of a sidebar list (navigation, overviews): green label on the palest green, not a
    solid fill. Zammad sets the fill with an important utility, so the colours are renamed on the item. */
-aside a[class~="bg-blue-800!"],
-aside a[class~="bg-blue-800"] {
+aside a[class~='bg-blue-800!'],
+aside a[class~='bg-blue-800'] {
   --color-blue-800: #f0fdf4; /* dpp-sb-active-bg */
   --color-blue-900: #f0fdf4; /* dpp-sb-active-bg */
   --color-white: #166534; /* dpp-action-deep: green text on a green tint (the action green holds 3.4:1) */
@@ -278,8 +269,8 @@ aside a[class~="bg-blue-800"] {
 }
 
 /* Badges on a coloured fill inside the sidebar keep white text. */
-#primary-sidebar [class*="bg-pink-"],
-#primary-sidebar [class*="bg-red-"] {
+#primary-sidebar [class*='bg-pink-'],
+#primary-sidebar [class*='bg-red-'] {
   --color-white: #ffffff; /* dpp-text-inverse */
 }
 
@@ -297,40 +288,40 @@ button.bg-yellow-300.text-black:hover:not(:disabled) {
   --color-blue-600: #eef1f4; /* dpp-bg-4 */
 }
 
-button[class*="hover:outline-blue-600"]:hover {
+button[class*='hover:outline-blue-600']:hover {
   outline: none;
 }
 
 /* The active task in the sidebar: the same green label on the palest green as the active
    navigation item, not Zammad's yellow fill. Only the item is renamed; its icons keep their colours. */
-#primary-sidebar a[class~="!bg-yellow-500"] {
+#primary-sidebar a[class~='!bg-yellow-500'] {
   --color-yellow-500: #f0fdf4; /* dpp-sb-active-bg */
   --color-white: #166534; /* dpp-action-deep */
 }
 
-#primary-sidebar a[class~="!bg-yellow-500"] > * {
+#primary-sidebar a[class~='!bg-yellow-500'] > * {
   --color-yellow-500: #f59e0b; /* dpp-attn */
 }
 
 /* A status label on its tint takes the deep shade of its colour (honey 2:1 on its tint). */
-[class~="bg-yellow-50"],
-[class~="bg-yellow-100"],
-[class~="bg-yellow-200"] {
+[class~='bg-yellow-50'],
+[class~='bg-yellow-100'],
+[class~='bg-yellow-200'] {
   --color-yellow-300: #92400e; /* dpp-attn-deep */
   --color-yellow-500: #92400e; /* dpp-attn-deep */
   --color-yellow-600: #92400e; /* dpp-attn-deep */
 }
 
-[class~="bg-red-50"],
-[class~="bg-pink-100"] {
+[class~='bg-red-50'],
+[class~='bg-pink-100'] {
   --color-red-400: #991b1b; /* dpp-crit-text */
   --color-red-500: #991b1b; /* dpp-crit-text */
   --color-pink-500: #991b1b; /* dpp-crit-text */
 }
 
-[class~="bg-green-100"],
-[class~="bg-green-250"],
-[class~="bg-green-300"] {
+[class~='bg-green-100'],
+[class~='bg-green-250'],
+[class~='bg-green-300'] {
   --color-green-400: #166534; /* dpp-action-deep */
   --color-green-500: #166534; /* dpp-action-deep */
 }
@@ -343,12 +334,12 @@ button[class*="hover:outline-blue-600"]:hover {
     0 4px 8px -4px rgba(10, 37, 64, 0.06); /* dpp-sh-pop */
 }
 
-.popover.fixed a[class~="text-blue-800"] {
+.popover.fixed a[class~='text-blue-800'] {
   --color-blue-800: #425466; /* dpp-ink-2 */
   --color-blue-850: #0a2540; /* dpp-ink-1 */
 }
 
-.popover.fixed a[class~="text-blue-800"]:hover {
+.popover.fixed a[class~='text-blue-800']:hover {
   background-color: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
   text-decoration: none;
 }
@@ -356,31 +347,31 @@ button[class*="hover:outline-blue-600"]:hover {
 /* The conversation. One's own side is on the right on the palest green, the other side on the left on
    white; each card leaves a gap on the far side, so the side reads without the avatar. One hairline,
    one radius, no square corner (dpp-r-xl: cards). */
-[role="feed"] [data-fluxy-side] {
+[role='feed'] [data-fluxy-side] {
   border-radius: 12px; /* dpp-r-xl */
   border-color: #e3e8ee; /* dpp-line */
 }
 
-[role="feed"] [data-fluxy-side="right"] {
+[role='feed'] [data-fluxy-side='right'] {
   margin-inline-start: 12%;
   border-color: #bbf7d0; /* dpp-action-200 */
 }
 
-[role="feed"] [data-fluxy-side="left"] {
+[role='feed'] [data-fluxy-side='left'] {
   margin-inline-end: 12%;
 }
 
-[role="feed"] [data-fluxy-side] > .overflow-hidden {
+[role='feed'] [data-fluxy-side] > .overflow-hidden {
   border-radius: 11px; /* dpp-r-xl inside a 1px border */
 }
 
 /* Attached files stay on the ground of their message, under a hairline. */
-[role="feed"] [data-fluxy-side] footer {
+[role='feed'] [data-fluxy-side] footer {
   background-color: #ffffff; /* dpp-bg-1 */
   border-top: 1px solid #e3e8ee; /* dpp-line */
 }
 
-[role="feed"] [data-fluxy-side="right"] footer {
+[role='feed'] [data-fluxy-side='right'] footer {
   background-color: #f0fdf4; /* dpp-action-tint-soft */
   border-top-color: #bbf7d0; /* dpp-action-200 */
 }
@@ -395,8 +386,8 @@ button[class*="hover:outline-blue-600"]:hover {
   display: none;
 }
 
-.bg-stripes [class*="Content--"],
-[role="feed"] [data-fluxy-internal] footer {
+.bg-stripes [class*='Content--'],
+[role='feed'] [data-fluxy-internal] footer {
   background-color: #eef1f4; /* dpp-bg-4 */
   border-top-color: #d5dce4; /* dpp-border-strong */
 }
@@ -421,29 +412,29 @@ button[class*="hover:outline-blue-600"]:hover {
 
 /* Avatars: white initials on a deep fill, as in the system's sidebar (white on ink-1). Honey and red
    carry a meaning in the system and do not mark people. */
-[data-initials][class~="bg-neutral-500"],
-[data-initials][class~="bg-green-500"],
-[data-initials][class~="bg-yellow-600"] {
+[data-initials][class~='bg-neutral-500'],
+[data-initials][class~='bg-green-500'],
+[data-initials][class~='bg-yellow-600'] {
   background-color: #0a2540; /* dpp-ink-1 */
   color: #ffffff; /* dpp-text-inverse */
 }
 
-[data-initials][class~="bg-red-500"],
-[data-initials][class~="bg-yellow-300"] {
+[data-initials][class~='bg-red-500'],
+[data-initials][class~='bg-yellow-300'] {
   background-color: #1e3a8a; /* dpp-info-deep */
   color: #ffffff; /* dpp-text-inverse */
 }
 
-[data-initials][class~="bg-blue-700"],
-[data-initials][class~="bg-pink-300"] {
+[data-initials][class~='bg-blue-700'],
+[data-initials][class~='bg-pink-300'] {
   background-color: #166534; /* dpp-action-deep */
   color: #ffffff; /* dpp-text-inverse */
 }
 
 /* The open case in the sidebar, closed, pending or escalated: the same active item as an open one. */
-#primary-sidebar a[class~="!bg-green-400"],
-#primary-sidebar a[class~="!bg-stone-400"],
-#primary-sidebar a[class~="!bg-red-300"] {
+#primary-sidebar a[class~='!bg-green-400'],
+#primary-sidebar a[class~='!bg-stone-400'],
+#primary-sidebar a[class~='!bg-red-300'] {
   --color-green-400: #f0fdf4; /* dpp-sb-active-bg */
   --color-stone-400: #f0fdf4; /* dpp-sb-active-bg */
   --color-red-300: #f0fdf4; /* dpp-sb-active-bg */
@@ -451,8 +442,8 @@ button[class*="hover:outline-blue-600"]:hover {
 }
 
 /* The actions of an internal note stay on its grey, not on the green of one's own side. */
-[role="feed"] [data-fluxy-internal] button[class*="bg-blue-100!"],
-[role="feed"] [data-fluxy-internal] button[class*="bg-neutral-50!"] {
+[role='feed'] [data-fluxy-internal] button[class*='bg-blue-100!'],
+[role='feed'] [data-fluxy-internal] button[class*='bg-neutral-50!'] {
   --color-blue-100: #eef1f4; /* dpp-bg-4 */
   --color-neutral-50: #eef1f4; /* dpp-bg-4 */
   --color-neutral-100: #d5dce4; /* dpp-border-strong */
@@ -460,28 +451,28 @@ button[class*="hover:outline-blue-600"]:hover {
 
 /* The edge of a sidebar. The line appears when the pointer comes near, stays in the same colour while
    it is on it, and turns to the interaction blue while it is dragged. */
-button[class*="enabled:cursor-col-resize!"],
-button[class*="enabled:cursor-row-resize!"] {
+button[class*='enabled:cursor-col-resize!'],
+button[class*='enabled:cursor-row-resize!'] {
   background-color: #8898aa !important; /* dpp-ink-4: a line, not text */
   transition: background-color 150ms ease;
 }
 
-button[class*="enabled:cursor-col-resize!"] {
+button[class*='enabled:cursor-col-resize!'] {
   width: 2px;
 }
 
-button[class*="enabled:cursor-row-resize!"] {
+button[class*='enabled:cursor-row-resize!'] {
   height: 2px;
 }
 
 /* Zammad's own rule is important inside a layer and wins over any rule here, so its colour is what
    changes, not the rule. */
-button[class*="enabled:cursor-"] {
+button[class*='enabled:cursor-'] {
   --color-blue-800: #3f73da; /* dpp-border-focus */
 }
 
 /* The button that folds a sidebar: a small white button centred on the line, like any other button. */
-button[aria-controls][class*="bg-neutral-500"][class*="text-contrast"] {
+button[aria-controls][class*='bg-neutral-500'][class*='text-contrast'] {
   position: relative;
   left: -9px;
   display: inline-flex;
@@ -498,14 +489,12 @@ button[aria-controls][class*="bg-neutral-500"][class*="text-contrast"] {
     0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
 }
 
-[class*="ltr:-translate-x-[calc(100%-10px)]"]
-  button[aria-controls][class*="bg-neutral-500"],
-[class*="ltr:-translate-x-[calc(100%-7.5px)]"]
-  button[aria-controls][class*="bg-neutral-500"] {
+[class*='ltr:-translate-x-[calc(100%-10px)]'] button[aria-controls][class*='bg-neutral-500'],
+[class*='ltr:-translate-x-[calc(100%-7.5px)]'] button[aria-controls][class*='bg-neutral-500'] {
   left: 9px;
 }
 
-button[aria-controls][class*="bg-neutral-500"][class*="text-contrast"]:hover {
+button[aria-controls][class*='bg-neutral-500'][class*='text-contrast']:hover {
   background-color: #eef1f4; /* dpp-bg-4 */
   color: #0a2540; /* dpp-ink-1 */
 }
@@ -537,43 +526,47 @@ article.inner-article-body th {
   --color-stone-200: #697386; /* dpp-ink-3 */
 }
 
-.formkit-inner[class~="bg-blue-200"],
-.formkit-inner
-  [class~="bg-blue-200"]:not(.formkit-inner[class~="bg-blue-200"] *) {
+.formkit-inner[class~='bg-blue-200'],
+.formkit-inner [class~='bg-blue-200']:not(.formkit-inner[class~='bg-blue-200'] *) {
   background-color: #ffffff; /* dpp-bg-1 */
   box-shadow: inset 0 0 0 1px #8898aa; /* dpp-ink-4: an edge, not text */
 }
 
 /* The side panel of a case: one title style, a line between the parts, "add" on the line of the title
    it belongs to. */
-div:has(> [id^="ticket-"][data-test-id^="ticket-"]) {
+div:has(> [id^='ticket-'][data-test-id^='ticket-']) {
   position: relative;
   gap: 8px;
 }
 
-div:has(> [id^="ticket-"][data-test-id^="ticket-"]) > header h3 {
+div:has(> [id^='ticket-'][data-test-id^='ticket-']) > header,
+div:has(> [id^='ticket-'][data-test-id^='ticket-']) > header button {
+  color: #0a2540; /* dpp-ink-1; the title takes its parent's colour */
+}
+
+div:has(> [id^='ticket-'][data-test-id^='ticket-']) > header h3 {
   font-size: 14px; /* dpp-h4 */
   line-height: 24px;
   font-weight: 600;
   color: #0a2540; /* dpp-ink-1 */
 }
 
-div:has(> [data-test-id="ticket-tags"]),
-div:has(> [data-test-id="ticket-links"]),
-div:has(> [data-test-id="ticket-ai-knowledge-base-answers"]),
-div:has(> [data-test-id="ticket-time-accounting"]),
-div:has(> [data-test-id="ticket-subscribers"]) {
+div:has(> [data-test-id='ticket-tags']),
+div:has(> [data-test-id='ticket-links']),
+div:has(> [data-test-id='ticket-ai-knowledge-base-answers']),
+div:has(> [data-test-id='ticket-time-accounting']),
+div:has(> [data-test-id='ticket-subscribers']) {
   margin-top: 4px;
   padding-top: 12px;
   border-top: 1px solid #d5dce4; /* dpp-border-strong */
 }
 
 :is(
-    [data-test-id="ticket-tags"],
-    [data-test-id="ticket-links"],
-    [data-test-id="ticket-ai-knowledge-base-answers"]
+    [data-test-id='ticket-tags'],
+    [data-test-id='ticket-links'],
+    [data-test-id='ticket-ai-knowledge-base-answers']
   )
-  button:has(> svg > use[href="#icon-plus-square-fill"]) {
+  button:has(> svg > use[href='#icon-plus-square-fill']) {
   position: absolute;
   top: 12px;
   inset-inline-end: 20px;
@@ -581,29 +574,29 @@ div:has(> [data-test-id="ticket-subscribers"]) {
 
 /* An open case in the sidebar keeps the colour of its state: the ring says "open", "closed" or
    "waiting", the green ground says "on screen". */
-#primary-sidebar a[class~="!bg-yellow-500"] > .relative {
+#primary-sidebar a[class~='!bg-yellow-500'] > .relative {
   --color-white: #f59e0b; /* dpp-attn */
 }
 
-#primary-sidebar a[class~="!bg-green-400"] > .relative {
+#primary-sidebar a[class~='!bg-green-400'] > .relative {
   --color-white: #16a34a; /* dpp-action */
 }
 
-#primary-sidebar a[class~="!bg-stone-400"] > .relative {
+#primary-sidebar a[class~='!bg-stone-400'] > .relative {
   --color-white: #697386; /* dpp-ink-3 */
 }
 
-#primary-sidebar a[class~="!bg-red-300"] > .relative {
+#primary-sidebar a[class~='!bg-red-300'] > .relative {
   --color-white: #df1b41; /* dpp-crit */
 }
 
 /* The cross that closes a tab looks the same with and without unsaved text. */
-#primary-sidebar li[role="treeitem"] > button {
+#primary-sidebar li[role='treeitem'] > button {
   background-color: transparent;
   color: #697386; /* dpp-ink-3 */
 }
 
-#primary-sidebar li[role="treeitem"] > button:hover {
+#primary-sidebar li[role='treeitem'] > button:hover {
   background-color: #e3e8ee; /* dpp-line */
   color: #0a2540; /* dpp-ink-1 */
 }
@@ -617,7 +610,7 @@ div:has(> [data-test-id="ticket-subscribers"]) {
   background-color: #ffffff; /* dpp-bg-1 */
 }
 
-[data-fluxy-reply="internal"] {
+[data-fluxy-reply='internal'] {
   background-color: #eef1f4; /* dpp-bg-4 */
 }
 
@@ -662,7 +655,7 @@ div:has(> [data-test-id="ticket-subscribers"]) {
   color: #425466; /* dpp-ink-2 */
 }
 
-[data-fluxy-reply-mode] > button[aria-checked="true"] {
+[data-fluxy-reply-mode] > button[aria-checked='true'] {
   background-color: #ffffff; /* dpp-bg-1 */
   font-weight: 600;
   color: #0a2540; /* dpp-ink-1 */

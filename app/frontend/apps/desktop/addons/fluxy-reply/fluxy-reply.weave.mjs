@@ -7,33 +7,33 @@
 
 const useReply = [
   "import { useFluxyReply as __fluxyUseReply } from '#desktop/addons/fluxy-reply/useFluxyReply.ts'",
-];
+]
 
-const detail = "apps/desktop/pages/ticket/components/TicketDetailView";
+const detail = 'apps/desktop/pages/ticket/components/TicketDetailView'
 
 export const addonWeaveRules = [
   {
     target: `${detail}/TicketDetailViewContent.vue`,
     scriptSetup: [
       "import { provideFluxyReply as __fluxyProvideReply } from '#desktop/addons/fluxy-reply/useFluxyReply.ts'",
-      "__fluxyProvideReply({ send: () => checkSubmitEditTicket(), isDisabled })",
-    ].join("\n"),
+      '__fluxyProvideReply({ send: () => checkSubmitEditTicket(), isDisabled })',
+    ].join('\n'),
   },
   {
     target: `${detail}/ArticleReply.vue`,
     scriptSetup: [
       "import { hasFluxyReply as __fluxyHasReply } from '#desktop/addons/fluxy-reply/useFluxyReply.ts'",
       "const __fluxyReply = () => emit('show-article-form', 'note', () => ({ internal: false, body: '' }))",
-    ].join("\n"),
+    ].join('\n'),
     template: [
       {
-        match: { testId: "ticket-detail-show-article-form-button" },
+        match: { testId: 'ticket-detail-show-article-form-button' },
         insertBefore:
           '<CommonButton v-if="__fluxyHasReply(ticket)" variant="primary" size="medium" prefix-icon="reply" data-test-id="fluxy-reply-button" @click="__fluxyReply">{{ $t(\'Reply to the client\') }}</CommonButton>',
         addAttribute: 'class="fluxy-note-button"',
       },
       {
-        match: { component: "CommonLabel" },
+        match: { component: 'CommonLabel' },
         addAttribute: 'v-if="!__fluxyHasReply(ticket)"',
       },
     ],
@@ -45,22 +45,22 @@ export const addonWeaveRules = [
       "import { useTicketInformation as __fluxyUseTicketInformation } from '#desktop/pages/ticket/composables/useTicketInformation.ts'",
       "import __FluxyReplyMode from '#desktop/addons/fluxy-reply/FluxyReplyMode.vue'",
       "import __FluxyReplyFoot from '#desktop/addons/fluxy-reply/FluxyReplyFoot.vue'",
-      "const __fluxyInformation = __fluxyUseTicketInformation()",
-      "const __fluxyReply = __fluxyUseReply(computed(() => __fluxyInformation?.ticket?.value), computed(() => __fluxyInformation?.form?.value))",
-      "const __fluxyIsReply = __fluxyReply.isAvailable",
-      "const __fluxyIsInternal = __fluxyReply.isInternal",
-      "const __fluxyIsDisabled = __fluxyReply.isDisabled",
-    ].join("\n"),
+      'const __fluxyInformation = __fluxyUseTicketInformation()',
+      'const __fluxyReply = __fluxyUseReply(computed(() => __fluxyInformation?.ticket?.value), computed(() => __fluxyInformation?.form?.value))',
+      'const __fluxyIsReply = __fluxyReply.isAvailable',
+      'const __fluxyIsInternal = __fluxyReply.isInternal',
+      'const __fluxyIsDisabled = __fluxyReply.isDisabled',
+    ].join('\n'),
     template: [
       {
-        match: { testId: "article-reply-stripes-panel" },
+        match: { testId: 'article-reply-stripes-panel' },
         addAttribute:
           ":data-fluxy-reply=\"__fluxyIsReply ? (__fluxyIsInternal ? 'internal' : 'client') : undefined\"",
         append:
           '<component :is="__FluxyReplyFoot" v-if="__fluxyIsReply" :internal="__fluxyIsInternal" :disabled="__fluxyIsDisabled" @send="__fluxyReply.send" />',
       },
       {
-        match: { id: "ticketArticleReplyForm" },
+        match: { id: 'ticketArticleReplyForm' },
         insertBefore:
           '<component :is="__FluxyReplyMode" v-if="__fluxyIsReply" :internal="__fluxyIsInternal" @change="__fluxyReply.setInternal" />',
       },
@@ -72,17 +72,17 @@ export const addonWeaveRules = [
     scriptSetup: [
       "import { computed as __fluxyComputed } from 'vue'",
       ...useReply,
-      "const __fluxyInformation = useTicketInformation()",
-      "const __fluxyReply = __fluxyUseReply(ticket, __fluxyComputed(() => __fluxyInformation?.form?.value))",
-      "const __fluxyIsWriting = __fluxyComputed(() => __fluxyReply.isAvailable.value && !!__fluxyInformation?.newTicketArticlePresent?.value)",
-    ].join("\n"),
+      'const __fluxyInformation = useTicketInformation()',
+      'const __fluxyReply = __fluxyUseReply(ticket, __fluxyComputed(() => __fluxyInformation?.form?.value))',
+      'const __fluxyIsWriting = __fluxyComputed(() => __fluxyReply.isAvailable.value && !!__fluxyInformation?.newTicketArticlePresent?.value)',
+    ].join('\n'),
     template: [
       {
-        match: { component: "CommonButton", attr: { name: "prefix-icon", value: "trash3" } },
+        match: { component: 'CommonButton', attr: { name: 'prefix-icon', value: 'trash3' } },
         addAttribute: 'v-show="!__fluxyIsWriting"',
       },
       {
-        match: { component: "TicketAgentUpdateButton" },
+        match: { component: 'TicketAgentUpdateButton' },
         addAttribute: 'v-show="!__fluxyIsWriting"',
       },
     ],
@@ -93,10 +93,10 @@ export const addonWeaveRules = [
     scriptSetup: [
       "import { hasFluxyReply as __fluxyHasReply } from '#desktop/addons/fluxy-reply/useFluxyReply.ts'",
       "const __fluxyReply = () => emit('show-article-form', 'note', () => ({ internal: false, body: '' }))",
-    ].join("\n"),
+    ].join('\n'),
     template: [
       {
-        match: { component: "CommonButton" },
+        match: { component: 'CommonButton' },
         addAttribute: 'v-if="!__fluxyHasReply(ticket)"',
         insertBefore:
           '<CommonButton v-if="__fluxyHasReply(ticket)" v-tooltip="$t(\'Reply to the client\')" size="medium" variant="primary" icon="reply" @click="__fluxyReply" />',
@@ -106,10 +106,10 @@ export const addonWeaveRules = [
   {
     // Marking a message with colours: seen by the team only, no use for it in this support.
     target: `${detail}/TicketDetailTopBar/components/TopBarHeaderFull.vue`,
-    template: [{ match: { component: "HighlightMenu" }, remove: true }],
+    template: [{ match: { component: 'HighlightMenu' }, remove: true }],
   },
   {
     target: `${detail}/TicketDetailTopBar/components/TopBarHeaderCompact.vue`,
-    template: [{ match: { component: "HighlightMenu" }, remove: true }],
+    template: [{ match: { component: 'HighlightMenu' }, remove: true }],
   },
-];
+]
