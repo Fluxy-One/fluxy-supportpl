@@ -48,7 +48,7 @@
   --background-active: #16a34a; /* dpp-action */
   --background-highlight: #f0fdf4; /* dpp-action-tint-soft */
   --background-article-meta: #fafbfc; /* dpp-bg-2 */
-  --background-article-customer: #ffffff; /* dpp-bg-1 */
+  --background-article-customer: #f0fdf4; /* dpp-action-tint-soft: one's own side */
   --background-article-customer-meta: #fafbfc; /* dpp-bg-2 */
   --background-modifier-accent: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
   --background-modifier-accent-light: rgba(0, 0, 0, 0.03);
@@ -61,10 +61,10 @@
   --border: #e3e8ee; /* dpp-line */
   --border-alt: #d5dce4; /* dpp-border-strong */
   --border-highlight: #3f73da; /* dpp-border-focus */
-  --border-internal: #fcd34d; /* dpp-attn-border */
-  --border-internal-stripe: #fffbeb; /* dpp-attn-tint-soft */
-  --border-article-customer: #e3e8ee; /* dpp-line */
-  --border-article-customer-selected: #d5dce4; /* dpp-border-strong */
+  --border-internal: #d5dce4; /* dpp-border-strong */
+  --border-internal-stripe: #eef1f4; /* dpp-bg-4 */
+  --border-article-customer: #bbf7d0; /* dpp-action-200 */
+  --border-article-customer-selected: #bbf7d0; /* dpp-action-200 */
   --shadow-highlight: #f0fdf4; /* dpp-action-tint-soft */
   --supergood-color: #16a34a; /* dpp-action */
   --good-color: #16a34a; /* dpp-action */
@@ -243,11 +243,28 @@ select:focus-visible {
   }
 }
 
-/* Internal notes: a solid amber frame, not Zammad's stripes. */
+/* Internal notes: a grey well with one frame and words, not Zammad's stripes. */
 .is-internal .internal-border {
-  background: #fffbeb; /* dpp-attn-tint-soft */
-  box-shadow: inset 0 0 0 1px #fcd34d; /* dpp-attn-border */
-  border-radius: 6px;
+  background: none;
+}
+
+#app .is-internal .textBubble {
+  background: #eef1f4; /* dpp-bg-4 */
+}
+
+#app .is-internal .textBubble::before {
+  content: 'Internal note, the client does not see it';
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px; /* dpp-small */
+  color: #425466; /* dpp-ink-2 */
+}
+
+/* Avatars: white initials on ink, as in the platform's sidebar, not a slice of Zammad's picture. */
+#app .avatar--unique {
+  background: #0a2540; /* dpp-ink-1 */
+  color: #ffffff; /* dpp-text-inverse */
+  text-shadow: none;
 }
 
 /* A changed field is marked by a solid amber bar, not stripes. */

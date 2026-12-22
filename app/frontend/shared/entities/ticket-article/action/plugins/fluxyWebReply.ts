@@ -6,15 +6,19 @@ import { EnumTicketArticleSenderName } from '#shared/graphql/types.ts'
 
 import type { TicketArticleAction, TicketArticleActionPlugin } from './types.ts'
 
-// A case opened in the web form has no channel to answer on when its group has no email address,
-// so Zammad offers the agent only an internal note. This reply opens a public note instead.
+// A case has no channel to answer on when its group has no email address, so Zammad offers the agent
+// only an internal note. This reply opens a public note instead. It covers every way a client's
+// message gets into a case here: the web form ("web"), a reply from the new interfaces ("note") and
+// a case the team opens for the client ("phone").
+const ANSWERABLE_TYPES = ['web', 'note', 'phone']
+
 const actionPlugin: TicketArticleActionPlugin = {
   order: 210,
 
   addActions(ticket, article) {
     if (ticket.group.emailAddress) return []
-    if (article.sender?.name !== EnumTicketArticleSenderName.Customer || article.type?.name !== 'web')
-      return []
+    if (article.sender?.name !== EnumTicketArticleSenderName.Customer) return []
+    if (!ANSWERABLE_TYPES.includes(article.type?.name ?? '')) return []
 
     const action: TicketArticleAction = {
       apps: ['mobile', 'desktop'],

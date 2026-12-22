@@ -231,14 +231,6 @@ textarea:focus,
   }
 }
 
-/* Internal notes: a solid honey frame (dpp-attn-border on dpp-attn-tint-soft), not Zammad's stripes. */
-.bg-stripes {
-  outline-color: #fcd34d;
-}
-.bg-stripes::before {
-  background-image: none;
-  background-color: #fffbeb;
-}
 
 /* A changed field is marked by a solid amber bar, not stripes. */
 .form-group.form-group-mark-dirty > .formkit-outer[data-dirty] > .formkit-block > .formkit-wrapper > .formkit-inner::before {
@@ -340,4 +332,91 @@ button[class*='hover:outline-blue-600']:hover {
 .popover.fixed a[class~='text-blue-800']:hover {
   background-color: rgba(0, 0, 0, 0.04); /* dpp-sb-item-hover */
   text-decoration: none;
+}
+
+/* The conversation. One's own side is on the right on the palest green, the other side on the left on
+   white; each card leaves a gap on the far side, so the side reads without the avatar. One hairline,
+   one radius, no square corner (dpp-r-xl: cards). */
+[role='feed'] [data-fluxy-side] {
+  border-radius: 12px; /* dpp-r-xl */
+  border-color: #e3e8ee; /* dpp-line */
+}
+
+[role='feed'] [data-fluxy-side='right'] {
+  margin-inline-start: 12%;
+  border-color: #bbf7d0; /* dpp-action-200 */
+}
+
+[role='feed'] [data-fluxy-side='left'] {
+  margin-inline-end: 12%;
+}
+
+[role='feed'] [data-fluxy-side] > .overflow-hidden {
+  border-radius: 11px; /* dpp-r-xl inside a 1px border */
+}
+
+/* Attached files stay on the ground of their message, under a hairline. */
+[role='feed'] [data-fluxy-side] footer {
+  background-color: #ffffff; /* dpp-bg-1 */
+  border-top: 1px solid #e3e8ee; /* dpp-line */
+}
+
+[role='feed'] [data-fluxy-side='right'] footer {
+  background-color: #f0fdf4; /* dpp-action-tint-soft */
+  border-top-color: #bbf7d0; /* dpp-action-200 */
+}
+
+/* An internal note is not part of the conversation with the client: a grey well with one frame, and a
+   lock with words in its first line. Honey means "work to do" in the system, so it is not used here. */
+.bg-stripes {
+  outline-color: #d5dce4; /* dpp-border-strong */
+}
+
+.bg-stripes::before {
+  display: none;
+}
+
+.bg-stripes [class*='Content--'],
+[role='feed'] [data-fluxy-internal] footer {
+  background-color: #eef1f4; /* dpp-bg-4 */
+  border-top-color: #d5dce4; /* dpp-border-strong */
+}
+
+.fluxy-internal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+  font-size: 12px; /* dpp-small */
+  line-height: 16px;
+  font-weight: 400;
+  color: #425466; /* dpp-ink-2 */
+}
+
+/* Where the client waits: a line on the side the answer will come from. */
+.fluxy-waiting {
+  font-size: 14px; /* dpp-p */
+  line-height: 20px;
+  color: #425466; /* dpp-ink-2 */
+}
+
+/* Avatars: white initials on a deep fill, as in the system's sidebar (white on ink-1). Honey and red
+   carry a meaning in the system and do not mark people. */
+[data-initials][class~='bg-neutral-500'],
+[data-initials][class~='bg-green-500'],
+[data-initials][class~='bg-yellow-600'] {
+  background-color: #0a2540; /* dpp-ink-1 */
+  color: #ffffff; /* dpp-text-inverse */
+}
+
+[data-initials][class~='bg-red-500'],
+[data-initials][class~='bg-yellow-300'] {
+  background-color: #1e3a8a; /* dpp-info-deep */
+  color: #ffffff; /* dpp-text-inverse */
+}
+
+[data-initials][class~='bg-blue-700'],
+[data-initials][class~='bg-pink-300'] {
+  background-color: #166534; /* dpp-action-deep */
+  color: #ffffff; /* dpp-text-inverse */
 }
