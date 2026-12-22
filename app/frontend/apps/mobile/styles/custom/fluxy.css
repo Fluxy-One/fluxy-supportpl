@@ -242,7 +242,7 @@ div.window.fixed {
 }
 
 /* No striped frame around an internal note: the grey well and the words are enough. */
-.Article.Internal .Border {
+#app .Article.Internal .Border {
   padding: 0;
   margin: 0;
   background: none;
