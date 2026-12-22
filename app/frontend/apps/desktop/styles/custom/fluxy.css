@@ -438,3 +438,51 @@ button[class*='hover:outline-blue-600']:hover {
   --color-neutral-50: #eef1f4; /* dpp-bg-4 */
   --color-neutral-100: #d5dce4; /* dpp-border-strong */
 }
+
+/* The edge of a sidebar. The line appears when the pointer comes near, stays in the same colour while
+   it is on it, and turns to the interaction blue while it is dragged. */
+button[class*='enabled:cursor-col-resize!'],
+button[class*='enabled:cursor-row-resize!'] {
+  background-color: #8898aa !important; /* dpp-ink-4: a line, not text */
+  transition: background-color 150ms ease;
+}
+
+button[class*='enabled:cursor-col-resize!'] {
+  width: 2px;
+}
+
+button[class*='enabled:cursor-row-resize!'] {
+  height: 2px;
+}
+
+button[class*='enabled:cursor-'][class~='bg-blue-800!'],
+button[class*='enabled:cursor-']:active,
+button[class*='enabled:cursor-']:focus-visible {
+  background-color: #3f73da !important; /* dpp-border-focus */
+}
+
+/* The button that folds a sidebar: a small white button centred on the line, like any other button. */
+button[aria-controls][class*='bg-neutral-500'][class*='text-contrast'] {
+  position: relative;
+  left: -9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d5dce4; /* dpp-border-strong */
+  border-radius: 6px !important; /* dpp-r-md */
+  background-color: #ffffff; /* dpp-bg-1 */
+  color: #425466; /* dpp-ink-2 */
+  box-shadow: 0 1px 2px rgba(10, 37, 64, 0.06), 0 1px 1px rgba(10, 37, 64, 0.04); /* dpp-sh-2 */
+}
+
+[class*='ltr:-translate-x-[calc(100%-10px)]'] button[aria-controls][class*='bg-neutral-500'],
+[class*='ltr:-translate-x-[calc(100%-7.5px)]'] button[aria-controls][class*='bg-neutral-500'] {
+  left: 9px;
+}
+
+button[aria-controls][class*='bg-neutral-500'][class*='text-contrast']:hover {
+  background-color: #eef1f4; /* dpp-bg-4 */
+  color: #0a2540; /* dpp-ink-1 */
+}
