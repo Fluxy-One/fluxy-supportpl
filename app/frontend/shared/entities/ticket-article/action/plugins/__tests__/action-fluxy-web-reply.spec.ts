@@ -8,8 +8,8 @@ import { EnumTicketArticleSenderName } from '#shared/graphql/types.ts'
 
 import { createEligibleTicketArticleReplyData, createTestArticleActions } from './utils.ts'
 
-const webCase = (policies = {}) => {
-  const data = createEligibleTicketArticleReplyData('web', policies)
+const webCase = (policies = {}, type = 'web') => {
+  const data = createEligibleTicketArticleReplyData(type, policies)
   data.ticket.group.emailAddress = null
   return data
 }
@@ -23,6 +23,12 @@ describe('reply to a client in a web case', () => {
     const openReplyForm = vi.fn()
     action!.perform!(ticket, article as any, { openReplyForm } as any)
     expect(openReplyForm).toHaveBeenCalledWith({ articleType: 'note', internal: false, body: '' })
+  })
+
+  it.each(['note', 'phone'])('agent sees it on a client message of the type %s', (type) => {
+    setupView('agent')
+    const { ticket, article } = webCase({}, type)
+    expect(createTestArticleActions(ticket, article).find((a) => a.name === 'fluxy-web-reply')).toBeDefined()
   })
 
   it('is not offered on an agent message', () => {

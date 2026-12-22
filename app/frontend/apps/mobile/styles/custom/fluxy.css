@@ -192,8 +192,51 @@ div.window.fixed {
   background: rgba(10, 37, 64, 0.67); /* dpp-ink-1 at 67 % */
 }
 
-/* Avatars on a coloured fill keep ink initials (after the inversion "black" would be the light ground). */
-span.bg-yellow.text-black,
-div.bg-yellow.text-black {
-  --color-black: #0a2540; /* dpp-ink-1 */
+
+/* The conversation: cards with one radius and no square corner (dpp-r-xl). An internal note is a grey
+   well with one frame and a lock with words; the client does not get it. */
+.Article .content {
+  border-radius: 12px; /* dpp-r-xl */
+}
+
+.Article.Internal .content,
+.Article.Internal .content button {
+  background-color: #eef1f4; /* dpp-bg-4 */
+  border-color: #d5dce4; /* dpp-border-strong */
+}
+
+.fluxy-internal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+  font-weight: 400;
+  color: #425466; /* dpp-ink-2 */
+}
+
+.fluxy-waiting {
+  padding-bottom: 16px;
+  font-size: 14px; /* dpp-p */
+  line-height: 20px;
+  color: #425466; /* dpp-ink-2 */
+}
+
+/* Avatars: white initials on a deep fill, as in the system's sidebar. */
+[data-initials][class~='bg-gray'],
+[data-initials][class~='bg-green'],
+[data-initials][class~='bg-orange'] {
+  background-color: #0a2540; /* dpp-ink-1 */
+  color: #ffffff; /* dpp-text-inverse */
+}
+
+[data-initials][class~='bg-red-bright'],
+[data-initials][class~='bg-yellow'] {
+  background-color: #1e3a8a; /* dpp-info-deep */
+  color: #ffffff; /* dpp-text-inverse */
+}
+
+[data-initials][class~='bg-blue'],
+[data-initials][class~='bg-pink'] {
+  background-color: #166534; /* dpp-action-deep */
+  color: #ffffff; /* dpp-text-inverse */
 }
