@@ -4,14 +4,14 @@
 
 <script setup lang="ts">
 // Who the text is for, in words, instead of a channel tab and a lock switch.
-defineProps<{ internal: boolean }>();
+defineProps<{ internal: boolean }>()
 
-defineEmits<{ change: [internal: boolean] }>();
+defineEmits<{ change: [internal: boolean] }>()
 
 const options = [
-  { internal: false, label: __("Reply to the client") },
-  { internal: true, label: __("Internal note") },
-];
+  { internal: false, label: __('Reply to the client') },
+  { internal: true, label: __('Internal note') },
+]
 </script>
 
 <template>
