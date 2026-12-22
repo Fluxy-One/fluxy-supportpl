@@ -155,7 +155,7 @@
 }
 
 #primary-sidebar input {
-  background-color: #f6f8fa; /* dpp-bg-3 */
+  background-color: transparent; /* the field around it carries the ground */
   color: #0a2540; /* dpp-ink-1 */
 }
 
