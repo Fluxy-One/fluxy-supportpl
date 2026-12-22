@@ -5,13 +5,14 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+// @ts-expect-error -- a build script without types
 import { discoverAddonWeaveRules } from '../../../../build/addonWeave/discoverRules.mjs'
 import addonWeavePlugin from '../../../../build/addonWeave/plugin.mjs'
 
 // A rule that no longer finds its place fails the image build after minutes; here it fails at once.
 describe('every weave rule finds its place', async () => {
-  const rules = await discoverAddonWeaveRules()
-  const targets = [...new Set(rules.map((rule: { target: string }) => rule.target))]
+  const rules: { target: string }[] = await discoverAddonWeaveRules()
+  const targets = [...new Set(rules.map((rule) => rule.target))]
   const plugin = addonWeavePlugin(rules) as any
   const transform = plugin.transform.handler ?? plugin.transform
 
