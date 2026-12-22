@@ -16,6 +16,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | --- | --- | --- |
 | 2026-12-16 | `README.md` | Replaced by the Fluxy Support README. |
 | 2026-12-16 | `README.zammad.md` | The original Zammad `README.md`, renamed, content unchanged. |
+| 2026-12-22 | `package.json`, `pnpm-lock.yaml` | One package added: `@tiptap/markdown`, the markdown module of the text editor Zammad uses, in the editor's own version. |
 
 ## Changed behaviour without a changed file
 
@@ -55,6 +56,8 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-22 | The old interface starts with the same loading screen as the new ones: the flat Fluxy mark, no "Loading…" text. | `fluxy/addons/views/init/index.html.erb`, `fluxy/addons/views/init/_fluxy_loading_mark.html.erb` |
 | 2026-12-22 | The navigation of the old interface looks like the sidebar of the new one: field, captions, rows, icons, foot. Its "Reports" entry is hidden, because reports need Elasticsearch, which this installation runs without. | `app/assets/stylesheets/custom/fluxy.css` |
 | 2026-12-22 | The sidebar of the new desktop app has a "Dashboard" entry for agents that leads to the dashboard of the old interface. | `app/frontend/shared/addons/fluxy-navigation/fluxy-navigation.weave.mjs` |
+| 2026-12-22 | Markdown pasted into a knowledge base answer becomes formatted text. HTML in it stays text; links go to the web, to mail or to this site only; a picture by address becomes a link. | `app/frontend/shared/addons/fluxy-markdown/` |
+| 2026-12-22 | A knowledge base answer with a key, a password or a foreign mail address in its title or text is not saved, in any interface and over the API; the author sees what was found and where. | `lib/fluxy/secret_scan.rb`, `config/initializers/fluxy_secret_scan.rb` |
 
 ## Files added by Fluxy
 
