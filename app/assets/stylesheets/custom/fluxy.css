@@ -466,3 +466,9 @@ body small,
   background: transparent;
   color: #b91c1c; /* dpp-crit-hover */
 }
+
+/* The open case in the navigation: the same green label on the palest green as every active item,
+   whatever its state; the state is shown by its icon alone, not by a solid bar. */
+#navigation .nav-tab[class*='task-state-'].is-active {
+  background-color: #f0fdf4; /* dpp-sb-active-bg */
+}

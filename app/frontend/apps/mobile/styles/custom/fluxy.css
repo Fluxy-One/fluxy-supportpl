@@ -240,3 +240,25 @@ div.window.fixed {
   background-color: #166534; /* dpp-action-deep */
   color: #ffffff; /* dpp-text-inverse */
 }
+
+/* No striped frame around an internal note: the grey well and the words are enough. */
+.Article.Internal .Border {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border-radius: 12px; /* dpp-r-xl */
+}
+
+/* Attached files: a hairline and the radius of a small card, not an ink frame. */
+.Article .content [class~='group/file-preview'] {
+  border-color: #d5dce4; /* dpp-border-strong */
+  border-radius: 8px; /* dpp-r-lg */
+}
+
+.Article .content [class~='border-t-[0.5px]'] {
+  border-top: 1px solid #e3e8ee; /* dpp-line */
+}
+
+.Article .content [class*='text-black/60'] {
+  color: #425466; /* dpp-ink-2 */
+}
