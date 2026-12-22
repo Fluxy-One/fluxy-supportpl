@@ -420,3 +420,21 @@ button[class*='hover:outline-blue-600']:hover {
   background-color: #166534; /* dpp-action-deep */
   color: #ffffff; /* dpp-text-inverse */
 }
+
+/* The open case in the sidebar, closed, pending or escalated: the same active item as an open one. */
+#primary-sidebar a[class~='!bg-green-400'],
+#primary-sidebar a[class~='!bg-stone-400'],
+#primary-sidebar a[class~='!bg-red-300'] {
+  --color-green-400: #f0fdf4; /* dpp-sb-active-bg */
+  --color-stone-400: #f0fdf4; /* dpp-sb-active-bg */
+  --color-red-300: #f0fdf4; /* dpp-sb-active-bg */
+  --color-white: #166534; /* dpp-action-deep */
+}
+
+/* The actions of an internal note stay on its grey, not on the green of one's own side. */
+[role='feed'] [data-fluxy-internal] button[class*='bg-blue-100!'],
+[role='feed'] [data-fluxy-internal] button[class*='bg-neutral-50!'] {
+  --color-blue-100: #eef1f4; /* dpp-bg-4 */
+  --color-neutral-50: #eef1f4; /* dpp-bg-4 */
+  --color-neutral-100: #d5dce4; /* dpp-border-strong */
+}

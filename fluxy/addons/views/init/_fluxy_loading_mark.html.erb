@@ -1,0 +1,17 @@
+<%# Copyright (C) 2026 SIA Fluxy One %>
+<%# SPDX-License-Identifier: AGPL-3.0-only %>
+<%# The one loading mark of every interface: the flat Fluxy mark, half transparent, with a slow pulse. %>
+<style>
+.loading-animation {
+  display: block;
+  animation: fluxy-loading-pulse 1.4s ease-in-out infinite;
+}
+@keyframes fluxy-loading-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-animation { animation: none; }
+}
+</style>
+<svg class="loading-animation" width="28" height="56" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98 196" aria-hidden="true"><g fill="#00262D" fill-opacity="0.35"><path d="M98 146.998L49 196H0V146.998L49 98H98V146.998Z"/><path d="M97.3241 49L48.6645 98H0V49L48.6645 0H97.3241V49Z"/></g></svg>

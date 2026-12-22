@@ -52,6 +52,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-22 | An internal note says in words that the client does not see it. The client sees "Fluxy Support" and the time on every answer (Zammad leaves out both) and, while an answer is due, a line that says where it will appear. | `app/frontend/shared/addons/fluxy-chat/fluxy-chat.weave.mjs`, `app/assets/stylesheets/custom/fluxy.css` |
 | 2026-12-22 | The agent's "Reply" action covers every client message of a case without an email address, not only those written in the web form. | `app/frontend/shared/entities/ticket-article/action/plugins/fluxyWebReply.ts` |
 | 2026-12-22 | Avatars without a picture have white initials on a deep fill of the platform design system in place of Zammad's colours. | the `fluxy.css` of each interface |
+| 2026-12-22 | The old interface starts with the same loading screen as the new ones: the flat Fluxy mark, no "Loading…" text. | `fluxy/addons/views/init/index.html.erb`, `fluxy/addons/views/init/_fluxy_loading_mark.html.erb` |
 
 ## Files added by Fluxy
 

@@ -1,0 +1,16 @@
+<%# Copyright (C) 2026 SIA Fluxy One %>
+<%# SPDX-License-Identifier: AGPL-3.0-only %>
+<%# Start page of the old interface (administration), in place of the Zammad one: the same loading screen as the new interfaces. %>
+<%# Keeps what the app script uses: #app and .splash, which it hides when it has started. %>
+<div id="app"></div>
+<div class="splash" style="background: #f6f8fa;">
+  <%= render partial: 'init/fluxy_loading_mark' %>
+  <div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);"><%= Translation.translate(local_assigns[:locale], 'Loading…') %></div>
+  <noscript>
+    <style>
+      .splash { flex-direction: column; }
+      .loading-animation { animation: none !important; }
+    </style>
+    <div style="margin-top: 16px;">Turn on JavaScript to use Fluxy Support.</div>
+  </noscript>
+</div>
