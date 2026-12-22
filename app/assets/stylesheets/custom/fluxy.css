@@ -710,7 +710,7 @@ body small,
 }
 
 /* A client has no settings entry, so the plus button stands alone and is rounded on every side. */
-#navigation .user-menu:not(:has(> li.settings)) > li.add {
+#navigation .user-menu:not(:has(> li.settings:not(.add))) > li.add {
   border-radius: 12px; /* dpp-r-xl */
 }
 
