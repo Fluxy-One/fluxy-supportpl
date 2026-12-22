@@ -455,10 +455,10 @@ button[class*='enabled:cursor-row-resize!'] {
   height: 2px;
 }
 
-button[class*='enabled:cursor-'][class~='bg-blue-800!'],
-button[class*='enabled:cursor-']:active,
-button[class*='enabled:cursor-']:focus-visible {
-  background-color: #3f73da !important; /* dpp-border-focus */
+/* Zammad's own rule is important inside a layer and wins over any rule here, so its colour is what
+   changes, not the rule. */
+button[class*='enabled:cursor-'] {
+  --color-blue-800: #3f73da; /* dpp-border-focus */
 }
 
 /* The button that folds a sidebar: a small white button centred on the line, like any other button. */
@@ -485,4 +485,24 @@ button[aria-controls][class*='bg-neutral-500'][class*='text-contrast'] {
 button[aria-controls][class*='bg-neutral-500'][class*='text-contrast']:hover {
   background-color: #eef1f4; /* dpp-bg-4 */
   color: #0a2540; /* dpp-ink-1 */
+}
+
+/* A table in an article: the reader sees the lines the author saw in the editor. Messages of a case
+   keep their own markup, because a mail often builds its layout out of tables. */
+article.inner-article-body table {
+  max-width: 100%;
+  margin-block: 8px;
+  border-collapse: collapse;
+}
+
+article.inner-article-body :is(td, th) {
+  padding: 6px 10px;
+  border: 1px solid #d5dce4; /* dpp-border-strong */
+  text-align: start;
+  vertical-align: top;
+}
+
+article.inner-article-body th {
+  background-color: #f6f8fa; /* dpp-bg-3 */
+  font-weight: 600;
 }

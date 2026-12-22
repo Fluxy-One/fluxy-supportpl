@@ -708,3 +708,15 @@ body small,
   line-height: 14px;
   text-shadow: none;
 }
+
+/* A client has no settings entry, so the plus button stands alone and is rounded on every side. */
+#navigation .user-menu:not(:has(> li.settings)) > li.add {
+  border-radius: 12px; /* dpp-r-xl */
+}
+
+/* The bar over the page while an agent looks at it as a client. */
+.switchBackToUser {
+  background: #0a2540; /* dpp-ink-1 */
+  color: #ffffff;
+  border-bottom: 0;
+}
