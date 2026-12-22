@@ -21,7 +21,8 @@ const actionPlugin: TicketArticleActionPlugin = {
     if (!ANSWERABLE_TYPES.includes(article.type?.name ?? '')) return []
 
     const action: TicketArticleAction = {
-      apps: ['mobile', 'desktop'],
+      // The desktop has one reply button for the case, under the conversation (fluxy-reply).
+      apps: ['mobile'],
       label: __('Reply'),
       name: 'fluxy-web-reply',
       icon: 'reply',

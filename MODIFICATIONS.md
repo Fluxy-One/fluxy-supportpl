@@ -59,6 +59,11 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-22 | Markdown pasted into a knowledge base answer becomes formatted text. HTML in it stays text; links go to the web, to mail or to this site only; a picture by address becomes a link. | `app/frontend/shared/addons/fluxy-markdown/` |
 | 2026-12-22 | A knowledge base answer with a key, a password or a foreign mail address in its title or text is not saved, in any interface and over the API; the author sees what was found and where. | `lib/fluxy/secret_scan.rb`, `config/initializers/fluxy_secret_scan.rb` |
 | 2026-12-22 | The waiting request of the old interface (`message_receive`) does not store the session when its user changed in the meantime. Zammad stores it and so undoes the switch to another user. | `config/initializers/fluxy_long_polling_session.rb` |
+| 2026-12-22 | The re-reading without Redis covers what is on screen: the case in view, not the other open tabs, never the query that saves a draft, one re-read at a time. Links, macros and other rarely changed lists are re-read after a change, not by the clock. | `app/frontend/shared/addons/fluxy-live/refreshRules.ts` |
+| 2026-12-22 | The fields of a case stay in that case. In Zammad, a case whose tab is left before its form has loaded puts its fields into the panel of the case then on screen. | `app/frontend/apps/desktop/addons/fluxy-tabs/useTabBoundLocation.ts` |
+| 2026-12-22 | "New case" in the desktop app opens the empty draft that is already there. A draft is listed as "New case" or "Draft: title", not by its channel ("Received call"). | `app/frontend/apps/desktop/addons/fluxy-tabs/` |
+| 2026-12-22 | In a case without an email address, the desktop app has one place to answer, under the conversation: "Reply to the client" and the internal note. The form says who reads the text and has its own send button; "Update" and "Discard" are not shown while it is open. The "Reply" action on each message is on phones only. | `app/frontend/apps/desktop/addons/fluxy-reply/`, `app/frontend/shared/entities/ticket-article/action/plugins/fluxyWebReply.ts` |
+| 2026-12-22 | The desktop app has no tool for marking message text with colours. Marks made earlier stay. | `app/frontend/apps/desktop/addons/fluxy-reply/fluxy-reply.weave.mjs` |
 
 ## Files added by Fluxy
 
@@ -79,6 +84,7 @@ Added files do not need a row each. They live in these places:
 | 2026-12-21 | `fluxy/i18n/fluxy-terms.js` | Script that writes the Fluxy words into Zammad's custom translations. |
 | 2026-12-21 | `app/assets/javascripts/app/controllers/_dashboard/stats/zz_fluxy_waiting_time.coffee` | Repaints the dashboard's waiting-time dial in Fluxy teal. |
 | 2026-12-21 | `app/frontend/shared/addons/fluxy-live/` | Re-reading of the screen without Redis, its build-time weave manifest and its test. |
+| 2026-12-22 | `app/frontend/apps/desktop/addons/` | Desktop-only layers: tabs and drafts (`fluxy-tabs`), the reply (`fluxy-reply`). |
 
 ## Base updates
 
