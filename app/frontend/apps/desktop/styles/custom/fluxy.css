@@ -561,7 +561,7 @@ article.inner-article-body th {
   box-shadow: none;
 }
 
-[data-test-id='ticket-subscribers'] > div:has([role='switch']) {
+[data-test-id='ticket-subscribers'] div:has([role='switch']) {
   padding-inline: 0;
 }
 
@@ -726,4 +726,29 @@ button.fluxy-note-button {
 
 button.fluxy-note-button:hover {
   background-color: #eef1f4; /* dpp-bg-4 */
+}
+
+/* Notices stand in the bottom right corner, above the bar with "Update" and "Create" and clear of
+   the text being read. The left corner holds the profile, the settings and "New case". The box takes
+   no clicks itself; only the notices do. */
+#Notifications {
+  top: auto;
+  bottom: 60px; /* the bar is 56px high */
+  inset-inline: auto 0;
+  width: min(384px, 100vw);
+  margin: 0;
+  padding-inline: 16px;
+}
+
+#Notifications > ol {
+  align-items: flex-end;
+}
+
+#Notifications [data-test-id='notification'] {
+  max-width: 100%;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  box-shadow:
+    0 0 0 1px rgb(10 37 64 / 0.08),
+    0 4px 12px rgb(10 37 64 / 0.12);
 }

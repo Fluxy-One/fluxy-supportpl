@@ -64,6 +64,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-22 | "New case" in the desktop app opens the empty draft that is already there. A draft is listed as "New case" or "Draft: title", not by its channel ("Received call"). | `app/frontend/apps/desktop/addons/fluxy-tabs/` |
 | 2026-12-22 | In a case without an email address, the desktop app has one place to answer, under the conversation: "Reply to the client" and the internal note. The form says who reads the text and has its own send button; "Update" and "Discard" are not shown while it is open. The "Reply" action on each message is on phones only. | `app/frontend/apps/desktop/addons/fluxy-reply/`, `app/frontend/shared/entities/ticket-article/action/plugins/fluxyWebReply.ts` |
 | 2026-12-22 | The desktop app has no tool for marking message text with colours. Marks made earlier stay. | `app/frontend/apps/desktop/addons/fluxy-reply/fluxy-reply.weave.mjs` |
+| 2026-12-23 | Notices ("saved", errors and the like) stand in the bottom right corner, above the action bar, in the desktop app and the old interface. Zammad shows them at the top centre, over the title. Phones keep the top. | the `fluxy.css` of each interface |
 
 ## Files added by Fluxy
 
