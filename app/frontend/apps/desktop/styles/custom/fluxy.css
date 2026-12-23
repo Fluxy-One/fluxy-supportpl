@@ -527,9 +527,47 @@ article.inner-article-body th {
 }
 
 .formkit-inner[class~='bg-blue-200'],
-.formkit-inner [class~='bg-blue-200']:not(.formkit-inner[class~='bg-blue-200'] *) {
+.formkit-inner [class~='bg-blue-200']:not(:where(.formkit-inner[class~='bg-blue-200'] *)) {
   background-color: #ffffff; /* dpp-bg-1 */
   box-shadow: inset 0 0 0 1px #8898aa; /* dpp-ink-4: an edge, not text */
+}
+
+/* A field inside a field (the search box of a list) has no edge of its own. */
+.formkit-inner [class~='bg-blue-200'] [class~='bg-blue-200'] {
+  box-shadow: none;
+}
+
+/* The editor's edge is drawn above its toolbar, which would cover it. */
+.formkit-inner:has(.ProseMirror) {
+  position: relative;
+  overflow: clip;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.formkit-inner:has(.ProseMirror)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #8898aa; /* dpp-ink-4 */
+  pointer-events: none;
+}
+
+/* A choice of tabs is a grey track with a white mark, not a field. */
+.formkit-inner > .rounded-full[class~='bg-blue-200'] {
+  background-color: #e3e8ee; /* dpp-line */
+  box-shadow: none;
+}
+
+[data-test-id='ticket-subscribers'] > div:has([role='switch']) {
+  padding-inline: 0;
+}
+
+/* While a reply is open, its own button sends it: "Update" is not shown next to it. */
+[data-fluxy-writing] > .inline-flex.gap-px {
+  display: none;
 }
 
 /* The side panel of a case: one title style, a line between the parts, "add" on the line of the title
@@ -569,7 +607,7 @@ div:has(> [data-test-id='ticket-subscribers']) {
   button:has(> svg > use[href='#icon-plus-square-fill']) {
   position: absolute;
   top: 12px;
-  inset-inline-end: 20px;
+  inset-inline-end: 0;
 }
 
 /* An open case in the sidebar keeps the colour of its state: the ring says "open", "closed" or
