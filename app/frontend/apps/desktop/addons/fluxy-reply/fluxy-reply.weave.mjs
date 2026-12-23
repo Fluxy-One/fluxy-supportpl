@@ -82,8 +82,9 @@ export const addonWeaveRules = [
         addAttribute: 'v-show="!__fluxyIsWriting"',
       },
       {
-        match: { component: 'TicketAgentUpdateButton' },
-        addAttribute: 'v-show="!__fluxyIsWriting"',
+        // Not v-show on the button itself: it has more than one root, so the directive is ignored.
+        match: { element: 'div', hasClass: 'overflow-x-auto' },
+        addAttribute: ':data-fluxy-writing="__fluxyIsWriting || undefined"',
       },
     ],
   },
