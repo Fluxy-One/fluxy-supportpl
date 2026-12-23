@@ -720,3 +720,30 @@ body small,
   color: #ffffff;
   border-bottom: 0;
 }
+
+/* Notices stand in the bottom right corner, above the bar with "Update", as in the new interface. */
+#notify {
+  position: fixed;
+  top: auto;
+  bottom: 72px;
+  left: auto;
+  right: 16px;
+  width: min(352px, calc(100vw - 32px));
+}
+
+#notify .noty_bar {
+  max-width: 100%;
+  margin: 10px 0 0;
+  text-align: right;
+}
+
+#notify .noty_bar .noty_message {
+  max-width: 100%;
+  text-align: left;
+  border-radius: 8px;
+  background: #ffffff; /* dpp-bg-1 */
+  color: #0a2540; /* dpp-ink-1 */
+  box-shadow:
+    0 0 0 1px rgba(10, 37, 64, 0.08),
+    0 4px 12px rgba(10, 37, 64, 0.12);
+}
