@@ -7981,6 +7981,16 @@
                 }
               },
               "defaultValue": null
+            },
+            {
+              "name": "attachments",
+              "description": "Files uploaded for the message.",
+              "type": {
+                "kind": "INPUT_OBJECT",
+                "name": "AttachmentInput",
+                "ofType": null
+              },
+              "defaultValue": null
             }
           ],
           "interfaces": null,

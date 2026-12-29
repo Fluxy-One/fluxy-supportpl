@@ -36,6 +36,16 @@ RSpec.describe Gql::Mutations::FluxyAssistant::OpenCase, :aggregate_failures, ty
       expect(gql.result.data[:ticket]).to eq('internalId' => ticket.id, 'title' => ticket.title)
     end
 
+    it 'passes on the files uploaded for the message' do
+      allow(Service::FluxyAssistant::OpenCase).to receive(:execute).and_return(ticket)
+
+      variables[:input][:attachments] = { formId: '5570fac8-8868-40b7-89e7-1cdabbd954ba', files: [{ name: 'import.csv', type: 'text/csv' }] }
+      gql.execute(query, variables:)
+
+      expect(Service::FluxyAssistant::OpenCase).to have_received(:execute)
+        .with(hash_including(attachments: { form_id: '5570fac8-8868-40b7-89e7-1cdabbd954ba', files: [{ name: 'import.csv', type: 'text/csv' }] }))
+    end
+
     it 'passes on what is missing in the form' do
       allow(Service::FluxyAssistant::OpenCase).to receive(:execute).and_raise(Exceptions::UnprocessableContent, 'Choose a Severity.')
 

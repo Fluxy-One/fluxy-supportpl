@@ -11,5 +11,6 @@ module Gql::Types::Input::FluxyAssistant
     argument :title, String, description: 'One line naming the case.'
     argument :text, String, description: 'The message, in the person\'s own words.'
     argument :run_ids, [Integer], required: false, description: 'Journal entries of the talk with the assistant that led to this case.'
+    argument :attachments, Gql::Types::Input::AttachmentInputType, required: false, description: 'Files uploaded for the message.'
   end
 end

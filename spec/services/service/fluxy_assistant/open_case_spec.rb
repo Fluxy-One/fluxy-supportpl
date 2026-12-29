@@ -31,6 +31,28 @@ RSpec.describe Service::FluxyAssistant::OpenCase, :aggregate_failures, db_strate
     expect(ticket.articles.sole.sender.name).to eq('Customer')
   end
 
+  context 'with files uploaded for the message' do
+    let(:form_id) { SecureRandom.uuid }
+    let(:input)   { super().merge(attachments: { form_id:, files: [{ name: 'import.csv', type: 'text/csv' }] }) }
+
+    def upload(name, owner:)
+      UploadCache.new(form_id).add(data: 'a;b', filename: name, preferences: { 'Content-Type' => 'text/csv' }, created_by_id: owner.id)
+    end
+
+    before do
+      upload('import.csv', owner: customer)
+      upload('left-out.csv', owner: customer)
+      upload('import.csv', owner: create(:customer))
+    end
+
+    it 'attaches the files the form names, and only this client\'s own' do
+      attached = open_case.articles.sole.attachments
+
+      expect(attached.map(&:filename)).to eq(['import.csv'])
+      expect(attached.sole.created_by_id).to eq(customer.id)
+    end
+  end
+
   context 'with a billing case' do
     let(:input) { { about: 'billing', severity: 'down', billing_signal: 'payment_failed', title: 'Renewal', text: 'Declined.' } }
 

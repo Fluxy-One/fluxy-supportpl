@@ -5,6 +5,11 @@
 import { visitView } from '#tests/support/components/visitView.ts'
 import { mockPermissions } from '#tests/support/mock-permissions.ts'
 
+import {
+  mockFormUploadCacheAddMutation,
+  waitForFormUploadCacheAddMutationCalls,
+} from '#shared/components/Form/fields/FieldFile/graphql/mutations/uploadCache/add.mocks.ts'
+
 import { useAssistantTalk } from '../composables/useAssistantTalk.ts'
 import {
   mockFluxyAssistantAskMutation,
@@ -122,6 +127,7 @@ describe('the assistant and the Fluxy case form', () => {
         title: 'Import rejected 212 rows',
         text: 'Import rejected 212 rows',
         runIds: [41],
+        attachments: null,
       },
     })
 
@@ -139,5 +145,60 @@ describe('the assistant and the Fluxy case form', () => {
     expect(view.getByText('Is anything blocked or urgent?')).toBeInTheDocument()
     expect(view.queryByText('Severity')).not.toBeInTheDocument()
     expect(view.getByLabelText('No, nothing')).toBeChecked()
+  })
+
+  it('sends the files chosen for the message along with the case', async () => {
+    mockFormUploadCacheAddMutation({
+      formUploadCacheAdd: {
+        uploadedFiles: [
+          {
+            __typename: 'StoredFile',
+            id: 'gid://zammad/Store/3',
+            name: 'import.csv',
+            type: 'text/csv',
+            size: 2048,
+          },
+        ],
+      },
+    })
+    mockFluxyAssistantOpenCaseMutation({
+      fluxyAssistantOpenCase: {
+        ticket: {
+          __typename: 'Ticket',
+          id: 'gid://zammad/Ticket/7',
+          internalId: 7,
+          number: '40007',
+        },
+        errors: null,
+      },
+    })
+
+    const view = await visitView('/ask/case')
+
+    await view.events.upload(
+      view.getByLabelText(/Files/),
+      new File(['a;b'], 'import.csv', { type: 'text/csv' }),
+    )
+
+    const uploaded = await waitForFormUploadCacheAddMutationCalls()
+    const { formId, files } = uploaded.at(-1)?.variables as {
+      formId: string
+      files: { name: string; type: string }[]
+    }
+    expect(files).toEqual([expect.objectContaining({ name: 'import.csv', type: 'text/csv' })])
+
+    expect(await view.findByText('import.csv')).toBeInTheDocument()
+    expect(view.getByText('2 KB')).toBeInTheDocument()
+
+    await view.events.click(view.getByLabelText('A question'))
+    await view.events.type(view.getByLabelText('Title'), 'Rows')
+    await view.events.type(view.getByLabelText('Your message'), 'Which codes are accepted?')
+    await view.events.click(view.getByRole('button', { name: 'Open the case' }))
+
+    const opened = await waitForFluxyAssistantOpenCaseMutationCalls()
+    expect(opened.at(-1)?.variables.input).toMatchObject({
+      about: 'question',
+      attachments: { formId, files: [{ name: 'import.csv', type: 'text/csv' }] },
+    })
   })
 })
