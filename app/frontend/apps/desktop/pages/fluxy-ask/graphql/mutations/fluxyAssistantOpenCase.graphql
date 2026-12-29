@@ -1,0 +1,12 @@
+mutation fluxyAssistantOpenCase($input: FluxyAssistantCaseInput!) {
+  fluxyAssistantOpenCase(input: $input) {
+    ticket {
+      id
+      internalId
+      number
+    }
+    errors {
+      ...errors
+    }
+  }
+}

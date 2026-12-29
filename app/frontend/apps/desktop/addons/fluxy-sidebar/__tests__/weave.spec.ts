@@ -5,11 +5,14 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+// @ts-expect-error -- a build script without types
+import { discoverAddonWeaveRules } from '../../../../../build/addonWeave/discoverRules.mjs'
 import addonWeavePlugin from '../../../../../build/addonWeave/plugin.mjs'
-import { addonWeaveRules } from '../fluxy-sidebar.weave.mjs'
+
+const rules: { target: string }[] = await discoverAddonWeaveRules()
 
 const woven = (target: string): string => {
-  const plugin = addonWeavePlugin(addonWeaveRules) as any
+  const plugin = addonWeavePlugin(rules.filter((rule) => rule.target === target)) as any
   const transform = plugin.transform.handler ?? plugin.transform
   const file = resolve(__dirname, '../../../../..', target)
   const result = transform.call({}, readFileSync(file, 'utf8'), file)
