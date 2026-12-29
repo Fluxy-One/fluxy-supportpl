@@ -66,6 +66,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-22 | The desktop app has no tool for marking message text with colours. Marks made earlier stay. | `app/frontend/apps/desktop/addons/fluxy-reply/fluxy-reply.weave.mjs` |
 | 2026-12-23 | Notices ("saved", errors and the like) stand in the bottom right corner, above the action bar, in the desktop app and the old interface. Zammad shows them at the top centre, over the title. Phones keep the top. | the `fluxy.css` of each interface |
 | 2026-12-23 | The old interface reads the CSRF token of a response before the response's own handlers run. With long polling Zammad opened the message channel without a token, took the refusal for the end of the session and left the page. | `app/assets/javascripts/app/lib/app_post/zz_fluxy_csrf_token.coffee` |
+| 2026-12-29 | The sidebar of the new desktop app collapses and expands by the handle on its edge at every window width. Zammad shows that handle from 1024 px up and, below that, a second button beside the avatar; the second button stays on touch screens, which have no hover. | `app/frontend/apps/desktop/addons/fluxy-sidebar/fluxy-sidebar.weave.mjs` |
 
 ## Files added by Fluxy
 
