@@ -200,9 +200,11 @@ const openCase = (turn?: AssistantTurn) => {
 </template>
 
 <style scoped>
+/* The page scrolls by itself: the layout around it clips what does not fit. */
 .FluxyAsk {
   display: flex;
-  min-height: 100%;
+  height: 100vh;
+  overflow-y: auto;
   flex-direction: column;
   background: #fff;
   color: #425466;

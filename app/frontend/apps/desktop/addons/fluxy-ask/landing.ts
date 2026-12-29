@@ -4,6 +4,7 @@
 
 interface Destination {
   path: string
+  redirectedFrom?: { path: string }
 }
 
 interface Visitor {
@@ -18,7 +19,11 @@ interface Visitor {
 export const clientLanding = (to: Destination, visitor: Visitor): string | undefined => {
   if (!visitor.assistant || visitor.agent) return undefined
 
-  if (to.path === '/') return '/ask'
+  if (to.path === '/ask' || to.path.startsWith('/ask/')) return undefined
+
+  // Zammad's overview page sends the start page on to the first overview before this rule is
+  // asked, so the start page is recognised by where the navigation began as well.
+  if (to.path === '/' || to.redirectedFrom?.path === '/') return '/ask'
   if (to.path === '/tickets/create' || to.path.startsWith('/tickets/create/')) return '/ask/case'
 
   return undefined

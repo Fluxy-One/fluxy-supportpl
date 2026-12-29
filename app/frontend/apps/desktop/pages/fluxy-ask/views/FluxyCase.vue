@@ -254,8 +254,10 @@ const submit = async () => {
 </template>
 
 <style scoped>
+/* The page scrolls by itself: the layout around it clips what does not fit. */
 .FluxyCase {
-  min-height: 100%;
+  height: 100vh;
+  overflow-y: auto;
   background: #f6f8fa;
   color: #425466;
   font-size: 14px;
