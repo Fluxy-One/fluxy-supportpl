@@ -1,0 +1,18 @@
+mutation fluxyAssistantAsk($question: String!, $earlier: [FluxyAssistantTurnInput!]) {
+  fluxyAssistantAsk(question: $question, earlier: $earlier) {
+    answer {
+      answered
+      verdict
+      sub
+      steps
+      sources {
+        id
+        title
+      }
+      runId
+    }
+    errors {
+      ...errors
+    }
+  }
+}

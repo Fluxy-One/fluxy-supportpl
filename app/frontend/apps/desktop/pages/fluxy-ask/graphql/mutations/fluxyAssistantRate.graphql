@@ -1,0 +1,8 @@
+mutation fluxyAssistantRate($runId: Int!, $helped: Boolean!) {
+  fluxyAssistantRate(runId: $runId, helped: $helped) {
+    success
+    errors {
+      ...errors
+    }
+  }
+}

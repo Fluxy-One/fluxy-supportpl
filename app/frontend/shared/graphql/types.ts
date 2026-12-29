@@ -926,6 +926,29 @@ export type CtiLogUpdatesSubscriptionVariables = Exact<{ [key: string]: never; }
 
 export type CtiLogUpdatesSubscription = { ctiLogUpdates: { __typename: 'CtiLogUpdatesPayload', removeLogId: string | null | undefined, addLog: { __typename: 'CtiLog', id: string, direction: string, state: string, comment: string | null | undefined, from: string, to: string, fromPretty: string, toPretty: string, fromComment: string | null | undefined, toComment: string | null | undefined, done: boolean, durationWaitingTime: number | null | undefined, durationTalkingTime: number | null | undefined, createdAt: string, fromMatches: Array<{ __typename: 'CtiLogCallerIdMatch', level: string, comment: string | null | undefined, user: { __typename: 'User', id: string, internalId: number, firstname: string | null | undefined, lastname: string | null | undefined, fullname: string | null | undefined, image: string | null | undefined, vip: boolean | null | undefined, outOfOffice: boolean | null | undefined, outOfOfficeStartAt: string | null | undefined, outOfOfficeEndAt: string | null | undefined, active: boolean | null | undefined } | null | undefined }>, toMatches: Array<{ __typename: 'CtiLogCallerIdMatch', level: string, comment: string | null | undefined, user: { __typename: 'User', id: string, internalId: number, firstname: string | null | undefined, lastname: string | null | undefined, fullname: string | null | undefined, image: string | null | undefined, vip: boolean | null | undefined, outOfOffice: boolean | null | undefined, outOfOfficeStartAt: string | null | undefined, outOfOfficeEndAt: string | null | undefined, active: boolean | null | undefined } | null | undefined }> } | null | undefined, updateLog: { __typename: 'CtiLog', id: string, direction: string, state: string, comment: string | null | undefined, from: string, to: string, fromPretty: string, toPretty: string, fromComment: string | null | undefined, toComment: string | null | undefined, done: boolean, durationWaitingTime: number | null | undefined, durationTalkingTime: number | null | undefined, createdAt: string, fromMatches: Array<{ __typename: 'CtiLogCallerIdMatch', level: string, comment: string | null | undefined, user: { __typename: 'User', id: string, internalId: number, firstname: string | null | undefined, lastname: string | null | undefined, fullname: string | null | undefined, image: string | null | undefined, vip: boolean | null | undefined, outOfOffice: boolean | null | undefined, outOfOfficeStartAt: string | null | undefined, outOfOfficeEndAt: string | null | undefined, active: boolean | null | undefined } | null | undefined }>, toMatches: Array<{ __typename: 'CtiLogCallerIdMatch', level: string, comment: string | null | undefined, user: { __typename: 'User', id: string, internalId: number, firstname: string | null | undefined, lastname: string | null | undefined, fullname: string | null | undefined, image: string | null | undefined, vip: boolean | null | undefined, outOfOffice: boolean | null | undefined, outOfOfficeStartAt: string | null | undefined, outOfOfficeEndAt: string | null | undefined, active: boolean | null | undefined } | null | undefined }> } | null | undefined } };
 
+export type FluxyAssistantAskMutationVariables = Exact<{
+  question: string;
+  earlier?: Array<Types.FluxyAssistantTurnInput> | Types.FluxyAssistantTurnInput | null | undefined;
+}>;
+
+
+export type FluxyAssistantAskMutation = { fluxyAssistantAsk: { __typename: 'FluxyAssistantAskPayload', answer: { __typename: 'FluxyAssistantAnswer', answered: boolean, verdict: string, sub: string, steps: Array<string>, runId: number | null | undefined, sources: Array<{ __typename: 'FluxyAssistantSource', id: number, title: string }> } | null | undefined, errors: Array<{ __typename: 'UserError', message: string, messagePlaceholder: Array<string> | null | undefined, field: string | null | undefined, exception: Types.EnumUserErrorException | null | undefined }> | null | undefined } | null | undefined };
+
+export type FluxyAssistantOpenCaseMutationVariables = Exact<{
+  input: Types.FluxyAssistantCaseInput;
+}>;
+
+
+export type FluxyAssistantOpenCaseMutation = { fluxyAssistantOpenCase: { __typename: 'FluxyAssistantOpenCasePayload', ticket: { __typename: 'Ticket', id: string, internalId: number, number: string } | null | undefined, errors: Array<{ __typename: 'UserError', message: string, messagePlaceholder: Array<string> | null | undefined, field: string | null | undefined, exception: Types.EnumUserErrorException | null | undefined }> | null | undefined } | null | undefined };
+
+export type FluxyAssistantRateMutationVariables = Exact<{
+  runId: number;
+  helped: boolean;
+}>;
+
+
+export type FluxyAssistantRateMutation = { fluxyAssistantRate: { __typename: 'FluxyAssistantRatePayload', success: boolean | null | undefined, errors: Array<{ __typename: 'UserError', message: string, messagePlaceholder: Array<string> | null | undefined, field: string | null | undefined, exception: Types.EnumUserErrorException | null | undefined }> | null | undefined } | null | undefined };
+
 export type GuidedSetupSetSystemInformationMutationVariables = Exact<{
   input: Types.SystemInformation;
 }>;

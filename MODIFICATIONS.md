@@ -18,6 +18,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-16 | `README.zammad.md` | The original Zammad `README.md`, renamed, content unchanged. |
 | 2026-12-22 | `package.json`, `pnpm-lock.yaml` | One package added: `@tiptap/markdown`, the markdown module of the text editor Zammad uses, in the editor's own version. |
 | 2026-12-29 | `app/graphql/graphql_introspection.json`, `app/frontend/shared/graphql/schema-types.ts` | Regenerated with Zammad's own generator (`pnpm generate-graphql-api`) so that they hold the two assistant mutations; lines were added only, none changed or removed. |
+| 2026-12-29 | `app/frontend/shared/graphql/types.ts` | Regenerated with the same generator after the three assistant documents of the desktop app were added; lines were added only, none changed or removed. |
 
 ## Changed behaviour without a changed file
 
@@ -69,6 +70,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-23 | The old interface reads the CSRF token of a response before the response's own handlers run. With long polling Zammad opened the message channel without a token, took the refusal for the end of the session and left the page. | `app/assets/javascripts/app/lib/app_post/zz_fluxy_csrf_token.coffee` |
 | 2026-12-29 | The sidebar of the new desktop app collapses and expands by the handle on its edge at every window width. Zammad shows that handle from 1024 px up and, below that, a second button beside the avatar; the second button stays on touch screens, which have no hover. | `app/frontend/apps/desktop/addons/fluxy-sidebar/fluxy-sidebar.weave.mjs` |
 | 2026-12-29 | With the setting `door_auth_on_own_domain`, the Google sign-in window opens under this site's own address: the door serves the identity provider's helper pages (`/__/auth/…`) from here. Off by default; Zammad's own sign-in is not shown at all. | `fluxy/door/door.go`, `fluxy/infra/door.tf` |
+| 2026-12-29 | With the setting `fluxy_assistant` on, a client who opens the desktop app lands on the assistant (`/ask`), and a client who starts a new case gets the Fluxy form (`/ask/case`). Zammad shows a client the case overview and its own form for a new case. Agents, and everybody while the setting is off, keep Zammad's pages; the overviews and the cases themselves are unchanged for clients too. | `app/frontend/apps/desktop/addons/fluxy-ask/` |
 
 ## Files added by Fluxy
 
@@ -91,6 +93,7 @@ Added files do not need a row each. They live in these places:
 | 2026-12-21 | `app/frontend/shared/addons/fluxy-live/` | Re-reading of the screen without Redis, its build-time weave manifest and its test. |
 | 2026-12-22 | `app/frontend/apps/desktop/addons/` | Desktop-only layers: tabs and drafts (`fluxy-tabs`), the reply (`fluxy-reply`). |
 | 2026-12-29 | `lib/ai/provider/fluxy_project_model.rb`; `app/services/service/ai/feature/fluxy_client_answer.rb` and its two prompts; `app/services/service/fluxy_assistant/`; `app/graphql/gql/mutations/fluxy_assistant/`, `app/graphql/gql/types/fluxy_assistant/`, `app/graphql/gql/types/input/fluxy_assistant/`; `lib/fluxy/assistant_setup.rb`; their specs | The assistant for clients and the Fluxy case form, server side: a model of the installation's own cloud project reached with a platform token, an answer taken from the knowledge base alone and kept in the AI journal, a rating of that answer, a case opened with what the assistant said before as an internal note, and the three GraphQL mutations behind the setting `fluxy_assistant`. The setup adds that setting, three fields of a case (`fluxy_about`, `fluxy_severity`, `fluxy_billing_signal`: three columns in the table of cases) and the model connection; the init job runs it. Not shown anywhere yet. |
+| 2026-12-29 | `app/frontend/apps/desktop/pages/fluxy-ask/`, `app/frontend/apps/desktop/addons/fluxy-ask/` | The assistant screen and the Fluxy form for a new case in the desktop app, their three GraphQL documents, the rule for where a client lands with its weave manifest, and their tests. |
 
 ## Base updates
 
