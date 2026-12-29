@@ -30,7 +30,7 @@ class Service::FluxyAssistant::Ask < Service::Base
   def execute
     raise Exceptions::UnprocessableContent, __('The question is empty.') if question.blank?
 
-    return unanswered if answers.empty?
+    return unanswered if answers.empty? || !AI::ProviderConnection.for_chat(nil)
 
     raise Exceptions::UnprocessableContent, __('That is a lot of questions in one hour. Please open a case, a person will answer it.') if over_limit?
 

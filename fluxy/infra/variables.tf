@@ -134,6 +134,17 @@ variable "firebase_auth_domain" {
   default     = ""
 }
 
+variable "assistant" {
+  description = "The assistant for clients and the Fluxy case form: \"on\", \"off\", or empty to leave the switch in the application as it stands."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = contains(["", "on", "off"], var.assistant)
+    error_message = "Use \"on\", \"off\" or an empty string."
+  }
+}
+
 variable "door_auth_on_own_domain" {
   description = "Open the Google sign-in window under this site's own address instead of the Firebase project's. Turn on only after this site's /__/auth/handler address is among the authorised redirect addresses of the Google sign-in client."
   type        = bool

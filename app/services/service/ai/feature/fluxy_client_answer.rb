@@ -22,6 +22,11 @@ class Service::AI::Feature::FluxyClientAnswer < Service::AI::Feature
     '1'
   end
 
+  # The question of a run, as it was handed to the model (see the user prompt of this feature).
+  def self.question_of(run)
+    run.payload.to_h['prompt_user'].to_s[%r{<question><!\[CDATA\[(.*)\]\]></question>\s*\z}m, 1].to_s.gsub(']]]]><![CDATA[>', ']]>')
+  end
+
   def analytics?
     true
   end
