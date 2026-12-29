@@ -17,6 +17,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-16 | `README.md` | Replaced by the Fluxy Support README. |
 | 2026-12-16 | `README.zammad.md` | The original Zammad `README.md`, renamed, content unchanged. |
 | 2026-12-22 | `package.json`, `pnpm-lock.yaml` | One package added: `@tiptap/markdown`, the markdown module of the text editor Zammad uses, in the editor's own version. |
+| 2026-12-29 | `app/graphql/graphql_introspection.json`, `app/frontend/shared/graphql/schema-types.ts` | Regenerated with Zammad's own generator (`pnpm generate-graphql-api`) so that they hold the two assistant mutations; lines were added only, none changed or removed. |
 
 ## Changed behaviour without a changed file
 
@@ -89,6 +90,7 @@ Added files do not need a row each. They live in these places:
 | 2026-12-21 | `app/assets/javascripts/app/controllers/_dashboard/stats/zz_fluxy_waiting_time.coffee` | Repaints the dashboard's waiting-time dial in Fluxy teal. |
 | 2026-12-21 | `app/frontend/shared/addons/fluxy-live/` | Re-reading of the screen without Redis, its build-time weave manifest and its test. |
 | 2026-12-22 | `app/frontend/apps/desktop/addons/` | Desktop-only layers: tabs and drafts (`fluxy-tabs`), the reply (`fluxy-reply`). |
+| 2026-12-29 | `lib/ai/provider/fluxy_project_model.rb`; `app/services/service/ai/feature/fluxy_client_answer.rb` and its two prompts; `app/services/service/fluxy_assistant/`; `app/graphql/gql/mutations/fluxy_assistant/`, `app/graphql/gql/types/fluxy_assistant/`, `app/graphql/gql/types/input/fluxy_assistant/`; their specs | The assistant for clients: a model of the installation's own cloud project reached with a platform token, an answer taken from the knowledge base alone and kept in the AI journal, a rating of that answer, and the two GraphQL mutations behind the setting `fluxy_assistant`. Not shown anywhere yet. |
 
 ## Base updates
 

@@ -1,0 +1,15 @@
+<% @context_data[:earlier].to_a.each do |turn| -%>
+<earlier>
+  <question><%= cdata(turn[:question]) %></question>
+  <answer><%= cdata(turn[:answer]) %></answer>
+</earlier>
+<% end -%>
+<knowledge_base>
+<% @context_data[:answers].to_a.each do |answer| -%>
+  <answer id="<%= answer[:id].to_i %>">
+    <title><%= xml_text(answer[:title]) %></title>
+    <text><%= cdata(answer[:text]) %></text>
+  </answer>
+<% end -%>
+</knowledge_base>
+<question><%= cdata(@context_data[:question]) %></question>
