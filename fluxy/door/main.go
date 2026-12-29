@@ -21,6 +21,7 @@ type config struct {
 	firebaseAPIKey string
 	firebaseDomain string
 	firebaseProj   string
+	authOwnDomain  bool
 	allowedDomains []string
 	allowedEmails  []string
 	cookieKey      []byte
@@ -36,6 +37,7 @@ func main() {
 		firebaseAPIKey: mustEnv("DOOR_FIREBASE_API_KEY"),
 		firebaseDomain: mustEnv("DOOR_FIREBASE_AUTH_DOMAIN"),
 		firebaseProj:   mustEnv("DOOR_FIREBASE_PROJECT_ID"),
+		authOwnDomain:  os.Getenv("DOOR_AUTH_ON_OWN_DOMAIN") == "true",
 		allowedDomains: list(os.Getenv("DOOR_ALLOWED_DOMAINS")),
 		allowedEmails:  list(os.Getenv("DOOR_ALLOWED_EMAILS")),
 		cookieKey:      []byte(mustEnv("DOOR_COOKIE_KEY")),

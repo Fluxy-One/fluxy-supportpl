@@ -54,6 +54,7 @@ var closedPaths = map[string]bool{
 type door struct {
 	cfg       config
 	upstream  *url.URL
+	authHost  *url.URL
 	verifier  *tokenVerifier
 	tokens    tokenSource
 	login     *template.Template
@@ -84,6 +85,7 @@ func newDoor(cfg config) (*door, error) {
 		analytics: an,
 		cfg:       cfg,
 		upstream:  u,
+		authHost:  &url.URL{Scheme: "https", Host: cfg.firebaseDomain},
 		verifier:  newTokenVerifier(cfg.firebaseProj),
 		tokens:    newMetadataTokens(cfg.upstream),
 		login:     tpl,
@@ -125,6 +127,10 @@ func (d *door) routes() http.Handler {
 	mux.HandleFunc("GET /mobile/manifest.webmanifest", serveManifest)
 	mux.HandleFunc("POST /__door/session", d.createSession)
 	mux.HandleFunc("GET /__door/logout", d.logout)
+	if d.cfg.authOwnDomain {
+		mux.Handle("/__/auth/", d.authPages())
+		mux.Handle("GET /__/firebase/init.json", d.authPages())
+	}
 	mux.Handle("/", d.guard(markGraphQLSignOut(d.proxy())))
 	return securityHeaders(mux)
 }
@@ -176,7 +182,7 @@ func (d *door) serveLogin(w http.ResponseWriter, r *http.Request) {
 		"default-src 'self'",
 		"script-src 'self' https://www.gstatic.com https://apis.google.com",
 		"connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
-		"frame-src https://" + d.cfg.firebaseDomain + " https://accounts.google.com",
+		"frame-src " + d.authFrames() + " https://accounts.google.com",
 		"img-src 'self' data:",
 		"style-src 'self'",
 		"frame-ancestors 'none'",
@@ -185,12 +191,44 @@ func (d *door) serveLogin(w http.ResponseWriter, r *http.Request) {
 	err := d.login.Execute(w, map[string]any{
 		"Analytics":  template.HTML(d.analytics.tags(d.version)),
 		"APIKey":     d.cfg.firebaseAPIKey,
-		"AuthDomain": d.cfg.firebaseDomain,
+		"AuthDomain": d.authDomain(r),
 		"ProjectID":  d.cfg.firebaseProj,
 		"V":          d.version,
 	})
 	if err != nil {
 		log.Printf("login page: %v", err)
+	}
+}
+
+// authDomain is where the sign-in window opens: the identity provider's own address or, with
+// authOwnDomain, the address the visitor is on.
+func (d *door) authDomain(r *http.Request) string {
+	if d.cfg.authOwnDomain {
+		return r.Host
+	}
+	return d.cfg.firebaseDomain
+}
+
+func (d *door) authFrames() string {
+	if d.cfg.authOwnDomain {
+		return "'self'"
+	}
+	return "https://" + d.cfg.firebaseDomain
+}
+
+// authPages serves the identity provider's sign-in helper pages under this site's own address,
+// so the sign-in window shows the address the visitor came to. They are open: nobody is signed
+// in yet. Nothing of the door or of the visitor's session goes along.
+func (d *door) authPages() http.Handler {
+	return &httputil.ReverseProxy{
+		Rewrite: func(pr *httputil.ProxyRequest) {
+			pr.SetURL(d.authHost)
+			pr.Out.Host = d.authHost.Host
+			h := pr.Out.Header
+			for _, k := range []string{"Cookie", "Authorization", "X-Forwarded-User", "Remote-User", "X-Serverless-Authorization"} {
+				h.Del(k)
+			}
+		},
 	}
 }
 

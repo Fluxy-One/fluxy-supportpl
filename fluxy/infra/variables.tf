@@ -134,6 +134,12 @@ variable "firebase_auth_domain" {
   default     = ""
 }
 
+variable "door_auth_on_own_domain" {
+  description = "Open the Google sign-in window under this site's own address instead of the Firebase project's. Turn on only after this site's /__/auth/handler address is among the authorised redirect addresses of the Google sign-in client."
+  type        = bool
+  default     = false
+}
+
 variable "door_allowed_domains" {
   description = "Google account domains let through the door."
   type        = list(string)
