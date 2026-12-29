@@ -30,6 +30,16 @@ RSpec.describe AI::Provider::FluxyProjectModel do
     expect(request).to have_been_requested
   end
 
+  it "uses the project's own address in the European Union when the connection names none" do
+    stub_request(:get, described_class::PROJECT_URL).with(headers: { 'Metadata-Flavor' => 'Google' }).to_return(status: 200, body: "my-project\n")
+    request = stub_request(:post, 'https://aiplatform.eu.rep.googleapis.com/v1/projects/my-project/locations/eu/endpoints/openapi/chat/completions')
+      .to_return(status: 200, headers: { 'Content-Type' => 'application/json' }, body: { choices: [{ message: { content: 'Hello' } }], usage: {} }.to_json)
+
+    described_class.new(config: { model: 'vendor/model' }).chat(prompt_system: 'System', prompt_user: 'User', prompt_image: nil)
+
+    expect(request).to have_been_requested
+  end
+
   it 'keeps a token until shortly before it runs out', :aggregate_failures do
     expect(described_class.access_token).to eq('first-token')
 

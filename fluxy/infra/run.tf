@@ -171,6 +171,10 @@ resource "google_cloud_run_v2_job" "init" {
           value = "1"
         }
         env {
+          name  = "FLUXY_ASSISTANT"
+          value = var.assistant
+        }
+        env {
           name  = "POSTGRESQL_HOST"
           value = local.database_socket_dir
         }

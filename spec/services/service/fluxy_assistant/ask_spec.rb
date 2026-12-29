@@ -95,6 +95,18 @@ RSpec.describe Service::FluxyAssistant::Ask do
     end
   end
 
+  context 'without a model connection' do
+    before do
+      published
+      unset_ai_provider
+    end
+
+    it 'leaves the question to a person', :aggregate_failures do
+      expect(ask).to have_attributes(answered: false, run: nil)
+      expect(asked).to be_empty
+    end
+  end
+
   context 'without a knowledge base' do
     it 'asks no model', :aggregate_failures do
       expect(ask).to have_attributes(answered: false, run: nil)

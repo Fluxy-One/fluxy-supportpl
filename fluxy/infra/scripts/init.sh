@@ -80,3 +80,9 @@ bundle exec rails r '
     puts %q(first install: administrator created, id ) + admin.id.to_s
   end
 '
+
+# The assistant for clients and the fields of the Fluxy case form. FLUXY_ASSISTANT is "on" or
+# "off"; anything else leaves the switch as it stands.
+bundle exec rails r '
+  Fluxy::AssistantSetup.apply!(enabled: { %q(on) => true, %q(off) => false }[ENV[%q(FLUXY_ASSISTANT)]])
+'
