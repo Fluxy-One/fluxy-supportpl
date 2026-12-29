@@ -673,3 +673,148 @@ func TestSignInWindowOnTheSitesOwnAddress(t *testing.T) {
 		}
 	})
 }
+
+func TestSignInReturnsToThePageThePersonWasOn(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", "/")
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+	good := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))}
+
+	page := func(path string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", path, nil)
+		r.Header.Set("Accept", "text/html")
+		for _, c := range cookies {
+			r.AddCookie(c)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	kept := func(w *httptest.ResponseRecorder) *http.Cookie {
+		for _, c := range w.Result().Cookies() {
+			if c.Name == returnCookie && c.MaxAge > 0 {
+				return c
+			}
+		}
+		return nil
+	}
+
+	t.Run("a page asked for without a session is kept and opened after sign-in", func(t *testing.T) {
+		w := page("/desktop/tickets/7?tab=reply")
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/login" {
+			t.Fatalf("got %d %q", w.Code, w.Header().Get("Location"))
+		}
+		c := kept(w)
+		if c == nil {
+			t.Fatal("the page was not kept")
+		}
+		after := page("/auth/sso", good, c)
+		if got := after.Header().Get("Location"); got != "/desktop/tickets/7?tab=reply" {
+			t.Errorf("Location = %q", got)
+		}
+		if !strings.Contains(strings.Join(after.Header().Values("Set-Cookie"), "\n"), returnCookie+"=;") {
+			t.Errorf("the kept page was not cleared: %q", after.Header().Values("Set-Cookie"))
+		}
+	})
+
+	t.Run("an ended session keeps the page too", func(t *testing.T) {
+		old := &http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(-time.Minute))}
+		w := page("/desktop/tickets/7", old)
+		if w.Header().Get("Location") != "/login?e=session-ended" || kept(w) == nil {
+			t.Errorf("got %q, kept %v", w.Header().Get("Location"), kept(w))
+		}
+	})
+
+	t.Run("without a kept page sign-in opens the start page", func(t *testing.T) {
+		if got := page("/auth/sso", good).Header().Get("Location"); got != "/desktop/" {
+			t.Errorf("Location = %q", got)
+		}
+	})
+
+	t.Run("pages that are not worth returning to are not kept", func(t *testing.T) {
+		for _, path := range []string{"/", "/desktop/", "/mobile", "/desktop/login", "/desktop/logout", "/mobile/logout", "/auth/sso"} {
+			if c := kept(page(path)); c != nil {
+				t.Errorf("%s was kept as %q", path, c.Value)
+			}
+		}
+	})
+
+	t.Run("an address written by somebody else is used only if it is a page of this site", func(t *testing.T) {
+		for _, tc := range []struct{ kept, want string }{
+			{"/desktop/tickets/7", "/desktop/tickets/7"},
+			{"/#ticket/zoom/7", "/#ticket/zoom/7"},
+			{"https://evil.example/", "/desktop/"},
+			{"//evil.example/", "/desktop/"},
+			{"/\\evil.example/", "/desktop/"},
+			{"/desktop/x\r\nSet-Cookie: a=b", "/desktop/"},
+			{"/login?e=signed-out", "/desktop/"},
+			{"/#logout", "/desktop/"},
+			{"/auth/sso", "/desktop/"},
+			{"/api/v1/users", "/desktop/"},
+			{"desktop/tickets/7", "/desktop/"},
+			{"%zz", "/desktop/"},
+		} {
+			value := tc.kept
+			if tc.kept != "%zz" {
+				value = url.QueryEscape(tc.kept)
+			}
+			got := page("/auth/sso", good, &http.Cookie{Name: returnCookie, Value: value}).Header().Get("Location")
+			if got != tc.want {
+				t.Errorf("%q: Location = %q, want %q", tc.kept, got, tc.want)
+			}
+		}
+	})
+}
+
+func TestTheDoorMarksItsOwnRefusals(t *testing.T) {
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer app.Close()
+	d := testDoor(t, app.URL)
+	h := d.routes()
+
+	request := func(c *http.Cookie) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "/graphql", strings.NewReader(`{"operationName":"ticket"}`))
+		r.Header.Set("Accept", "application/json")
+		if c != nil {
+			r.AddCookie(c)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+
+	t.Run("no door session", func(t *testing.T) {
+		w := request(nil)
+		if w.Code != http.StatusUnauthorized || w.Header().Get(sessionHeader) != "none" {
+			t.Errorf("got %d, %s = %q", w.Code, sessionHeader, w.Header().Get(sessionHeader))
+		}
+		if len(w.Result().Cookies()) != 0 {
+			t.Errorf("a request of a page is not a page to return to: %v", w.Result().Cookies())
+		}
+	})
+	t.Run("a 401 of the application is not the door's", func(t *testing.T) {
+		w := request(&http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Minute))})
+		if w.Code != http.StatusUnauthorized || w.Header().Get(sessionHeader) != "" {
+			t.Errorf("got %d, %s = %q", w.Code, sessionHeader, w.Header().Get(sessionHeader))
+		}
+	})
+}
+
+func TestSessionGuardScript(t *testing.T) {
+	b, err := web.ReadFile("web/static/session-guard.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := string(b)
+	for _, want := range []string{"'" + returnCookie + "'", "'" + sessionHeader + "'", "'/login?e=session-ended'", "'/auth/sso'"} {
+		if !strings.Contains(script, want) {
+			t.Errorf("the script does not hold %s, which the door relies on", want)
+		}
+	}
+}
