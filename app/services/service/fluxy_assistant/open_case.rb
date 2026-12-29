@@ -1,23 +1,25 @@
 # Copyright (C) 2026 SIA Fluxy One
 # SPDX-License-Identifier: AGPL-3.0-only
 
-# Opens a client's case from the Fluxy form: what it is about, how severe it is, a title and the
-# message. What the assistant answered before goes along as an internal note, taken from the AI
+# Opens a client's case from the Fluxy form: what it is about, how severe it is, a title, the
+# message and its files. What the assistant answered before goes along as an internal note, taken from the AI
 # journal and not from the browser, so the person who answers reads what the client was really told.
 class Service::FluxyAssistant::OpenCase < Service::Base
   requires_current_user!
 
   TITLE_LENGTH = 120
 
-  attr_reader :about, :severity, :billing_signal, :title, :text, :run_ids
+  attr_reader :about, :severity, :billing_signal, :title, :text, :run_ids, :attachments
 
-  def initialize(about:, title:, text:, severity: nil, billing_signal: nil, run_ids: [])
+  # @param attachments [Hash] form_id and files, as Zammad's own forms send what was uploaded
+  def initialize(about:, title:, text:, severity: nil, billing_signal: nil, run_ids: [], attachments: nil)
     @about          = about.to_s
     @severity       = severity.presence
     @billing_signal = billing_signal.presence
     @title          = title.to_s.strip.first(TITLE_LENGTH)
     @text           = text.to_s.strip
     @run_ids        = Array(run_ids).map(&:to_i).uniq
+    @attachments    = attachments.to_h.deep_symbolize_keys.slice(:form_id, :files)
   end
 
   def execute
@@ -26,7 +28,7 @@ class Service::FluxyAssistant::OpenCase < Service::Base
     Transaction.execute do
       ticket = Service::Ticket::Create
         .with_current_user(current_user)
-        .execute(ticket_data: { title:, group:, customer: current_user, article: { body: text, type: 'web', sender: 'Customer', internal: false, content_type: 'text/plain' } })
+        .execute(ticket_data: { title:, group:, customer: current_user, article: })
 
       as_system do
         ticket.update!(fluxy_about: about, fluxy_severity: (severity if bug?), fluxy_billing_signal: (billing_signal if billing?))
@@ -38,6 +40,12 @@ class Service::FluxyAssistant::OpenCase < Service::Base
   end
 
   private
+
+  def article
+    { body: text, type: 'web', sender: 'Customer', internal: false, content_type: 'text/plain' }.tap do |data|
+      data[:attachments] = attachments if attachments[:form_id].present?
+    end
+  end
 
   def bug?     = about == 'not_working'
   def billing? = about == 'billing'

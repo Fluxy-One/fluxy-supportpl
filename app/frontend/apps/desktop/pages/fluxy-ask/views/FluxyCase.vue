@@ -6,9 +6,13 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { useFormUploadCacheAddMutation } from '#shared/components/Form/fields/FieldFile/graphql/mutations/uploadCache/add.api.ts'
+import { useFormUploadCacheRemoveMutation } from '#shared/components/Form/fields/FieldFile/graphql/mutations/uploadCache/remove.api.ts'
 import UserError from '#shared/errors/UserError.ts'
 import { MutationHandler } from '#shared/server/apollo/handler/index.ts'
 import { useSessionStore } from '#shared/stores/session.ts'
+import { convertFileList } from '#shared/utils/files.ts'
+import getUuid from '#shared/utils/getUuid.ts'
 
 import { useAssistantTalk } from '../composables/useAssistantTalk.ts'
 import { useFluxyAssistantOpenCaseMutation } from '../graphql/mutations/fluxyAssistantOpenCase.api.ts'
@@ -48,6 +52,14 @@ const BILLING = [
 const TITLE_LENGTH = 120
 
 const NOT_OPENED = __('The case could not be opened. Please try again.')
+const NOT_UPLOADED = __('The file could not be added. Please try again.')
+
+interface Attached {
+  id: string
+  name: string
+  type?: string | null
+  size?: number | null
+}
 
 const router = useRouter()
 const session = useSessionStore()
@@ -62,6 +74,57 @@ const text = ref(turns.map((turn) => turn.question).join('\n'))
 const failure = ref('')
 const sending = ref(false)
 
+// Files wait on the server under this id, as in Zammad's own forms, until the case is opened.
+const formId = getUuid()
+const files = ref<Attached[]>([])
+const uploading = ref(0)
+const dragging = ref(false)
+
+const addFileMutation = new MutationHandler(useFormUploadCacheAddMutation({}), {
+  errorShowNotification: false,
+})
+const removeFileMutation = new MutationHandler(useFormUploadCacheRemoveMutation({}), {
+  errorShowNotification: false,
+})
+
+const addFiles = async (list: FileList | File[] | null | undefined) => {
+  const chosen = Array.from(list || [])
+  if (!chosen.length) return
+
+  failure.value = ''
+  uploading.value += chosen.length
+
+  try {
+    const uploads = await convertFileList(chosen)
+    const data = await addFileMutation.send({ formId, files: uploads })
+
+    files.value.push(...(data?.formUploadCacheAdd?.uploadedFiles || []))
+  } catch (error) {
+    failure.value = (error instanceof UserError && error.generalErrors[0]) || NOT_UPLOADED
+  } finally {
+    uploading.value -= chosen.length
+  }
+}
+
+const onChoose = (event: Event) => {
+  const input = event.target as HTMLInputElement
+
+  addFiles(input.files)
+  input.value = ''
+}
+
+const removeFile = (file: Attached) => {
+  files.value = files.value.filter((kept) => kept.id !== file.id)
+  removeFileMutation.send({ formId, fileIds: [file.id] }).catch(() => {})
+}
+
+const sizeOf = (bytes?: number | null) => {
+  if (!bytes) return ''
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
 const isBug = computed(() => about.value === 'not_working')
 const isBilling = computed(() => about.value === 'billing')
 
@@ -70,7 +133,7 @@ const openCaseMutation = new MutationHandler(useFluxyAssistantOpenCaseMutation()
 })
 
 const submit = async () => {
-  if (sending.value) return
+  if (sending.value || uploading.value) return
 
   sending.value = true
   failure.value = ''
@@ -86,6 +149,9 @@ const submit = async () => {
         title: title.value,
         text: text.value,
         runIds: runIds.value,
+        attachments: files.value.length
+          ? { formId, files: files.value.map(({ name, type }) => ({ name, type })) }
+          : null,
       },
     })
 
@@ -232,13 +298,49 @@ const submit = async () => {
           </p>
         </div>
 
+        <div class="FluxyCaseField">
+          <label for="fluxy-case-files">
+            <span>{{ $t('Files') }}</span>
+            <span class="FluxyCaseDrop" :class="{ FluxyCaseDropOver: dragging }">
+              <!-- Over the whole zone: a file input takes a click and a drop by itself. -->
+              <input
+                id="fluxy-case-files"
+                type="file"
+                multiple
+                @change="onChoose"
+                @dragenter="dragging = true"
+                @dragleave="dragging = false"
+                @drop="dragging = false"
+              />
+              <strong>{{ $t('Choose files') }}</strong>
+              {{ $t('or drop them here: a screenshot, the import file, the e-mail you got') }}
+            </span>
+          </label>
+          <ul v-if="files.length || uploading" class="FluxyCaseFiles">
+            <li v-for="file in files" :key="file.id">
+              <span class="FluxyCaseFileName">{{ file.name }}</span>
+              <span class="FluxyCaseFileSize">{{ sizeOf(file.size) }}</span>
+              <button
+                type="button"
+                :aria-label="$t('Remove %s', file.name)"
+                @click="removeFile(file)"
+              >
+                {{ $t('Remove') }}
+              </button>
+            </li>
+            <li v-if="uploading" class="FluxyCaseFileWait" aria-live="polite">
+              {{ $t('Adding…') }}
+            </li>
+          </ul>
+        </div>
+
         <p v-if="failure" class="FluxyCaseFailure" role="alert">{{ $t(failure) }}</p>
 
         <footer class="FluxyCaseFoot">
           <p>
             {{ $t('The answer goes to') }} <strong>{{ session.user?.email }}</strong>
           </p>
-          <button type="submit" class="FluxyCaseSubmit" :disabled="sending">
+          <button type="submit" class="FluxyCaseSubmit" :disabled="sending || uploading > 0">
             {{ $t('Open the case') }}
           </button>
         </footer>
@@ -326,7 +428,7 @@ const submit = async () => {
 }
 
 .FluxyCaseField > legend,
-.FluxyCaseField > label > span {
+.FluxyCaseField > label > span:first-child {
   display: block;
   float: left;
   width: 100%;
@@ -339,7 +441,7 @@ const submit = async () => {
 }
 
 .FluxyCaseField > legend + *,
-.FluxyCaseField > label > span + * {
+.FluxyCaseField > label > span:first-child + * {
   clear: both;
 }
 
@@ -471,6 +573,90 @@ const submit = async () => {
   color: #0a2540;
   font-size: 16px;
   line-height: 24px;
+}
+
+.FluxyCaseDrop {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px dashed #8898aa;
+  border-radius: 8px;
+  background: #fbfcfd;
+  color: #425466;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.FluxyCaseDrop:hover,
+.FluxyCaseDropOver {
+  border-color: #0a2540;
+  background: #f6f8fa;
+}
+
+.FluxyCaseDrop:has(input:focus-visible) {
+  outline: 2px solid #3f73da;
+  outline-offset: 2px;
+}
+
+.FluxyCaseDrop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.FluxyCaseDrop strong {
+  color: #0a2540;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.FluxyCaseFiles {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.FluxyCaseFiles li {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+  border-bottom: 1px solid #e3e8ee;
+}
+
+.FluxyCaseFiles li:last-child {
+  border-bottom: 0;
+}
+
+.FluxyCaseFileName {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: #0a2540;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.FluxyCaseFileSize,
+.FluxyCaseFileWait {
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.FluxyCaseFiles button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #425466;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .FluxyCaseHint {

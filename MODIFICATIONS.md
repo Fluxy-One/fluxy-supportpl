@@ -19,6 +19,7 @@ One row per changed Zammad file. A pull request that touches a Zammad file adds 
 | 2026-12-22 | `package.json`, `pnpm-lock.yaml` | One package added: `@tiptap/markdown`, the markdown module of the text editor Zammad uses, in the editor's own version. |
 | 2026-12-29 | `app/graphql/graphql_introspection.json`, `app/frontend/shared/graphql/schema-types.ts` | Regenerated with Zammad's own generator (`pnpm generate-graphql-api`) so that they hold the two assistant mutations; lines were added only, none changed or removed. |
 | 2026-12-29 | `app/frontend/shared/graphql/types.ts` | Regenerated with the same generator after the three assistant documents of the desktop app were added; lines were added only, none changed or removed. |
+| 2026-12-30 | `app/graphql/graphql_introspection.json`, `app/frontend/shared/graphql/schema-types.ts` | Regenerated with the same generator for the files of the Fluxy case form (one optional field in the form's input); lines were added only. |
 
 ## Changed behaviour without a changed file
 

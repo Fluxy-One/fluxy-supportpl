@@ -1430,6 +1430,8 @@ export type FluxyAssistantAskPayload = {
 export type FluxyAssistantCaseInput = {
   /** What the case is about: not_working, question, billing or idea. */
   about: Scalars['String']['input'];
+  /** Files uploaded for the message. */
+  attachments?: InputMaybe<AttachmentInput>;
   /** For billing: account_blocked, payment_failed or deadline_close; none when nothing is blocked. */
   billingSignal?: InputMaybe<Scalars['String']['input']>;
   /** Journal entries of the talk with the assistant that led to this case. */
