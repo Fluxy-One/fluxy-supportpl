@@ -27,6 +27,18 @@ import (
 
 const cookieName = "__session"
 
+// The page a person was on, or asked for, when they had to sign in. They return to it afterwards.
+// It holds an address of this site and nothing else; the session guard script writes it too, so it
+// is readable by scripts and is checked again when used.
+const returnCookie = "__door_return"
+
+// How long a remembered page waits for the sign-in to finish.
+const returnTTL = 15 * time.Minute
+
+// What the door answers with when it, not the application, refuses a request for lack of a
+// session. The session guard script in the page reads it and takes the person to the sign-in page.
+const sessionHeader = "X-Door-Session"
+
 // Where the new interfaces send the browser after their sign-out, so the door session ends too.
 const signedOutPage = loginPath + "?e=signed-out"
 
@@ -377,6 +389,7 @@ func (d *door) guard(next http.Handler) http.Handler {
 		email, ok := d.session(r)
 		if !ok {
 			if isPage(r) {
+				rememberPage(w, r)
 				_, err := r.Cookie(cookieName)
 				if err == nil {
 					clearSession(w)
@@ -386,6 +399,7 @@ func (d *door) guard(next http.Handler) http.Handler {
 				http.Redirect(w, r, loginPath, http.StatusSeeOther)
 				return
 			}
+			w.Header().Set(sessionHeader, "none")
 			http.Error(w, "sign in first", http.StatusUnauthorized)
 			return
 		}
@@ -495,8 +509,16 @@ func (d *door) proxy() http.Handler {
 				log.Printf("no application account: %s", emailFrom(req.Context()))
 				redirectResponse(resp, loginPath+"?e=no-account", true)
 			case req.URL.Path == "/auth/sso" && isRedirect(resp.StatusCode) && isAppRoot(resp.Header.Get("Location")):
-				// Clients work in the new interface; the old one stays reachable from inside the site.
-				resp.Header.Set("Location", startPage(req))
+				// Back to the page the person was on or asked for. Without one, clients work in the
+				// new interface; the old one stays reachable from inside the site.
+				if to, ok := rememberedPage(req); ok {
+					resp.Header.Set("Location", to)
+				} else {
+					resp.Header.Set("Location", startPage(req))
+				}
+				if _, err := req.Cookie(returnCookie); err == nil {
+					resp.Header.Add("Set-Cookie", (&http.Cookie{Name: returnCookie, Value: "", Path: "/", MaxAge: -1, Secure: true, SameSite: http.SameSiteLaxMode}).String())
+				}
 			case req.URL.Path == "/auth/sso" && resp.StatusCode >= 500:
 				redirectResponse(resp, loginPath+"?e=app-unavailable", false)
 			case req.URL.Path == "/api/v1/signout" && req.Method == http.MethodDelete:
@@ -551,6 +573,59 @@ func stripCookie(r *http.Request, name string) {
 
 func isRedirect(code int) bool {
 	return code == http.StatusFound || code == http.StatusSeeOther || code == http.StatusMovedPermanently || code == http.StatusTemporaryRedirect
+}
+
+// rememberPage keeps the address of a page that was asked for without a session.
+func rememberPage(w http.ResponseWriter, r *http.Request) {
+	to := r.URL.RequestURI()
+	if _, ok := returnPage(to); !ok {
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     returnCookie,
+		Value:    url.QueryEscape(to),
+		Path:     "/",
+		MaxAge:   int(returnTTL.Seconds()),
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+	})
+}
+
+// rememberedPage is the page to return to after sign-in, if one was kept and is still acceptable.
+func rememberedPage(r *http.Request) (string, bool) {
+	c, err := r.Cookie(returnCookie)
+	if err != nil {
+		return "", false
+	}
+	to, err := url.QueryUnescape(c.Value)
+	if err != nil {
+		return "", false
+	}
+	return returnPage(to)
+}
+
+// returnPage accepts an address to return to: a page of this site, never another site, and never
+// a page that signs in or out or one the start page already stands for.
+func returnPage(to string) (string, bool) {
+	if len(to) > 2048 || !strings.HasPrefix(to, "/") || strings.HasPrefix(to, "//") || strings.ContainsAny(to, "\\\r\n\t") {
+		return "", false
+	}
+	u, err := url.Parse(to)
+	if err != nil || u.Scheme != "" || u.Host != "" || u.User != nil {
+		return "", false
+	}
+	path := strings.TrimSuffix(u.Path, "/")
+	switch {
+	case path == "" && u.Fragment == "" && u.RawQuery == "",
+		path == "/desktop", path == "/mobile",
+		path == loginPath, isAppSignIn(path),
+		strings.HasSuffix(path, "/logout"),
+		path == "" && (strings.HasPrefix(u.Fragment, "login") || strings.HasPrefix(u.Fragment, "logout")),
+		strings.HasPrefix(path, "/auth/"), strings.HasPrefix(path, "/__"),
+		strings.HasPrefix(path, "/api/"), path == "/graphql":
+		return "", false
+	}
+	return to, true
 }
 
 // isAppRoot reports whether a redirect target is the application start page, relative or absolute.
