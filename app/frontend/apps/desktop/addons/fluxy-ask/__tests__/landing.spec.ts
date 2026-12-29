@@ -2,6 +2,9 @@
 // Copyright (C) 2026 SIA Fluxy One
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { defineComponent, h } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
 import { clientLanding } from '../landing.ts'
 
 const client = { assistant: true, agent: false }
@@ -25,6 +28,25 @@ describe('where a client lands', () => {
     },
   )
 
+  it('starts at the assistant when the start page was already sent on to an overview', () => {
+    const to = { path: '/tickets/view/my_tickets', redirectedFrom: { path: '/' } }
+
+    expect(clientLanding(to, client)).toBe('/ask')
+  })
+
+  it('leaves an overview alone that was opened from the list of overviews', () => {
+    const to = { path: '/tickets/view/my_tickets', redirectedFrom: { path: '/tickets/view' } }
+
+    expect(clientLanding(to, client)).toBeUndefined()
+  })
+
+  it('does not send the assistant on to itself', () => {
+    expect(clientLanding({ path: '/ask', redirectedFrom: { path: '/' } }, client)).toBeUndefined()
+    expect(
+      clientLanding({ path: '/ask/case', redirectedFrom: { path: '/' } }, client),
+    ).toBeUndefined()
+  })
+
   it('leaves agents on the pages they have today', () => {
     expect(clientLanding({ path: '/' }, { assistant: true, agent: true })).toBeUndefined()
     expect(
@@ -34,5 +56,77 @@ describe('where a client lands', () => {
 
   it('does nothing while the assistant is switched off', () => {
     expect(clientLanding({ path: '/' }, { assistant: false, agent: false })).toBeUndefined()
+  })
+})
+
+// The rule as the app runs it: a guard before a navigation is resolved, next to Zammad's overview
+// page, which sends the start page on to the first overview by itself.
+describe('where a client lands, with the overview page as Zammad has it', () => {
+  const page = (name: string) => defineComponent({ name, render: () => h('div') })
+
+  const Overviews = defineComponent({
+    name: 'Overviews',
+    beforeRouteEnter(to) {
+      if (to.params.overviewLink) return true
+      return { name: 'TicketOverview', params: { overviewLink: 'my_tickets' } }
+    },
+    render: () => h('div'),
+  })
+
+  const routerFor = (visitor: { assistant: boolean; agent: boolean }) => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/tickets/view/:overviewLink?',
+          name: 'TicketOverview',
+          alias: ['/'],
+          component: Overviews,
+        },
+        { path: '/ask', component: page('Ask') },
+        { path: '/ask/case', component: page('Case') },
+        { path: '/tickets/create/:tabId?', component: page('Create') },
+      ],
+    })
+
+    router.beforeResolve((to) => {
+      const path = clientLanding(to, visitor)
+      return path ? { path, replace: true } : true
+    })
+
+    return router
+  }
+
+  it('opens the assistant on the first page load', async () => {
+    const router = routerFor(client)
+
+    await router.push('/')
+
+    expect(router.currentRoute.value.path).toBe('/ask')
+  })
+
+  it('opens the overview a client asks for', async () => {
+    const router = routerFor(client)
+
+    await router.push('/')
+    await router.push('/tickets/view')
+
+    expect(router.currentRoute.value.path).toBe('/tickets/view/my_tickets')
+  })
+
+  it('opens the Fluxy form for a new case', async () => {
+    const router = routerFor(client)
+
+    await router.push('/tickets/create')
+
+    expect(router.currentRoute.value.path).toBe('/ask/case')
+  })
+
+  it('opens the overview for an agent', async () => {
+    const router = routerFor({ assistant: true, agent: true })
+
+    await router.push('/')
+
+    expect(router.currentRoute.value.path).toBe('/tickets/view/my_tickets')
   })
 })
