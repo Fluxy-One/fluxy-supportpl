@@ -73,7 +73,11 @@ describe('where a client lands, with the overview page as Zammad has it', () => 
     render: () => h('div'),
   })
 
-  const routerFor = (visitor: { assistant: boolean; agent: boolean }) => {
+  // 'late' alone is the first page load: the early guard is registered after it has begun.
+  const routerFor = (
+    visitor: { assistant: boolean; agent: boolean },
+    guards: string[] = ['early', 'late'],
+  ) => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -89,16 +93,19 @@ describe('where a client lands, with the overview page as Zammad has it', () => 
       ],
     })
 
-    router.beforeResolve((to) => {
+    const land = (to: { path: string; redirectedFrom?: { path: string } }) => {
       const path = clientLanding(to, visitor)
       return path ? { path, replace: true } : true
-    })
+    }
+
+    if (guards.includes('early')) router.beforeEach(land)
+    router.beforeResolve(land)
 
     return router
   }
 
   it('opens the assistant on the first page load', async () => {
-    const router = routerFor(client)
+    const router = routerFor(client, ['late'])
 
     await router.push('/')
 
@@ -120,6 +127,15 @@ describe('where a client lands, with the overview page as Zammad has it', () => 
     await router.push('/tickets/create')
 
     expect(router.currentRoute.value.path).toBe('/ask/case')
+  })
+
+  it('opens the assistant from inside the app', async () => {
+    const router = routerFor(client)
+
+    await router.push('/tickets/view/my_tickets')
+    await router.push('/')
+
+    expect(router.currentRoute.value.path).toBe('/ask')
   })
 
   it('opens the overview for an agent', async () => {

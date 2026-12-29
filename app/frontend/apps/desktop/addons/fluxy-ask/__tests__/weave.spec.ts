@@ -34,7 +34,7 @@ describe('where a client lands', async () => {
   })
 
   it('covers the first page load as well as every later navigation', () => {
-    expect(code).toContain('router.beforeResolve((to) => {')
-    expect(code).not.toContain('router.beforeEach((to) => {')
+    expect(code).toContain('router.beforeEach(__fluxyLand)')
+    expect(code).toContain('router.beforeResolve(__fluxyLand)')
   })
 })
