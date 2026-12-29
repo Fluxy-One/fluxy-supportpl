@@ -3,6 +3,7 @@
 
 locals {
   apis = [
+    "aiplatform.googleapis.com",
     "artifactregistry.googleapis.com",
     "cloudbuild.googleapis.com",
     "cloudresourcemanager.googleapis.com",
@@ -33,4 +34,13 @@ resource "google_project_iam_member" "run_cloudsql" {
   project = var.project_id
   role    = "roles/cloudsql.client"
   member  = google_service_account.run.member
+}
+
+# The assistant asks a model hosted in this project and region; no key leaves the project.
+resource "google_project_iam_member" "run_model" {
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = google_service_account.run.member
+
+  depends_on = [google_project_service.api]
 }
