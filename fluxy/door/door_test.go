@@ -17,6 +17,7 @@ import (
 	"math/big"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -617,4 +618,58 @@ func TestKnowledgeBaseEnUsAddressesMoveToEnglish(t *testing.T) {
 			t.Errorf("%s: got %d %q", path, w.Code, w.Header().Get("Location"))
 		}
 	}
+}
+
+func TestSignInWindowOnTheSitesOwnAddress(t *testing.T) {
+	var got *http.Request
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Clone(r.Context())
+		w.Write([]byte("helper page"))
+	}))
+	defer provider.Close()
+	providerURL, _ := url.Parse(provider.URL)
+
+	t.Run("off: the provider's address, no helper pages here", func(t *testing.T) {
+		d := testDoor(t, "http://app")
+		rec := httptest.NewRecorder()
+		d.routes().ServeHTTP(rec, httptest.NewRequest("GET", "https://support.example/login", nil))
+		if !strings.Contains(rec.Body.String(), `data-auth-domain="example.firebaseapp.com"`) {
+			t.Fatal("the sign-in page does not name the provider's address")
+		}
+		rec = httptest.NewRecorder()
+		d.routes().ServeHTTP(rec, httptest.NewRequest("GET", "https://support.example/__/auth/handler", nil))
+		if rec.Code == http.StatusOK || got != nil {
+			t.Fatalf("helper page without the setting: status %d, the guard should stop it", rec.Code)
+		}
+	})
+
+	t.Run("on: this site's address, helper pages come from the provider", func(t *testing.T) {
+		d := testDoor(t, "http://app")
+		d.cfg.authOwnDomain = true
+		d.authHost = providerURL
+
+		rec := httptest.NewRecorder()
+		d.routes().ServeHTTP(rec, httptest.NewRequest("GET", "https://support.example/login", nil))
+		if !strings.Contains(rec.Body.String(), `data-auth-domain="support.example"`) {
+			t.Fatal("the sign-in page does not name this site's address")
+		}
+		if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "frame-src 'self' https://accounts.google.com") {
+			t.Fatalf("frames of this site are not allowed: %s", csp)
+		}
+
+		req := httptest.NewRequest("GET", "https://support.example/__/auth/handler?apiKey=key", nil)
+		req.AddCookie(&http.Cookie{Name: cookieName, Value: d.sign("ann@example.com", now.Add(time.Hour))})
+		req.Header.Set("Authorization", "Bearer visitor")
+		rec = httptest.NewRecorder()
+		d.routes().ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK || rec.Body.String() != "helper page" {
+			t.Fatalf("helper page: status %d, body %q", rec.Code, rec.Body.String())
+		}
+		if got == nil || got.URL.Path != "/__/auth/handler" || got.URL.RawQuery != "apiKey=key" || got.Host != providerURL.Host {
+			t.Fatalf("the provider got %+v", got)
+		}
+		if got.Header.Get("Cookie") != "" || got.Header.Get("Authorization") != "" {
+			t.Fatal("the visitor's session went to the provider")
+		}
+	})
 }

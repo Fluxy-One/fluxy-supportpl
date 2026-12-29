@@ -118,6 +118,10 @@ resource "google_cloud_run_v2_service" "door" {
         value = var.firebase_project_id
       }
       env {
+        name  = "DOOR_AUTH_ON_OWN_DOMAIN"
+        value = tostring(var.door_auth_on_own_domain)
+      }
+      env {
         name  = "DOOR_ALLOWED_DOMAINS"
         value = join(",", var.door_allowed_domains)
       }
