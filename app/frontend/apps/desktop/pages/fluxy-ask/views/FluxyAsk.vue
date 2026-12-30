@@ -200,11 +200,14 @@ const openCase = (turn?: AssistantTurn) => {
 </template>
 
 <style scoped>
-/* The page scrolls by itself: the layout around it clips what does not fit. */
+/* The page fills the place the layout gives it and scrolls by itself. It takes its height from
+   that place, not from the viewport: on a phone the two differ, and a taller page pushes the
+   whole row, the sidebar included, under the layout's clip. */
 .FluxyAsk {
+  position: absolute;
   display: flex;
-  height: 100vh;
   overflow-y: auto;
+  inset: 0;
   flex-direction: column;
   background: #fff;
   color: #425466;

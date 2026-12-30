@@ -356,10 +356,13 @@ const submit = async () => {
 </template>
 
 <style scoped>
-/* The page scrolls by itself: the layout around it clips what does not fit. */
+/* The page fills the place the layout gives it and scrolls by itself. It takes its height from
+   that place, not from the viewport: on a phone the two differ, and a taller page pushes the
+   whole row, the sidebar included, under the layout's clip. */
 .FluxyCase {
-  height: 100vh;
+  position: absolute;
   overflow-y: auto;
+  inset: 0;
   background: #f6f8fa;
   color: #425466;
   font-size: 14px;
